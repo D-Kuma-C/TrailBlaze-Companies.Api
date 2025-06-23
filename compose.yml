@@ -10,6 +10,13 @@ services:
       - "1235:5432"
     volumes:
       - company-db-data:/var/lib/postgresql/data
+    networks:
+      - trailblaze_net
 
 volumes:
   company-db-data:
+
+networks:
+  trailblaze_net:
+    external:
+      name: custom_network
