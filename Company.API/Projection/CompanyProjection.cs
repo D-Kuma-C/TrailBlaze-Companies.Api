@@ -1,0 +1,14 @@
+﻿using company.Api.Events;
+using company.Api.Model;
+using Marten.Events.Aggregation;
+
+namespace company.Api.Projection
+{
+    public class CompanyProjection : SingleStreamProjection<Company>
+    {
+         public void Apply(CompanyCreated companyCreated, Company company)
+         {
+            company.Apply(companyCreated);
+         }
+    }
+}

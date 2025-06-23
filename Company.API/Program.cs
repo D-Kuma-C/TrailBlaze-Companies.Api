@@ -1,3 +1,4 @@
+using company.Api.Projection;
 using Marten;
 using Scalar.AspNetCore;
 
@@ -14,7 +15,7 @@ builder.Services.AddMarten(options =>
     options.AutoCreateSchemaObjects = Weasel.Core.AutoCreate.All;
     options.Connection(builder.Configuration.GetConnectionString("Marten")!);
     options.UseSystemTextJsonForSerialization();
-    //options.Projections.Add<StudentProjection>(Marten.Events.Projections.ProjectionLifecycle.Inline);
+    options.Projections.Add<CompanyProjection>(Marten.Events.Projections.ProjectionLifecycle.Inline);
 });
 
 var app = builder.Build();
