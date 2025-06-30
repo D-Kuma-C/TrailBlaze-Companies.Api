@@ -4,7 +4,7 @@ using Marten.Events.Aggregation;
 
 namespace company.Api.Projection
 {
-    public class CompanyProjection : SingleStreamProjection<Company>
+    public class CompanyProjection : SingleStreamProjection<Company, Guid>
     {
          public void Apply(CompanyCreated companyCreated, Company company)
          {

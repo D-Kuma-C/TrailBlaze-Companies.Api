@@ -1,4 +1,5 @@
 using company.Api.Projection;
+using JasperFx.Events.Projections;
 using Marten;
 using Scalar.AspNetCore;
 
@@ -12,10 +13,10 @@ builder.Services.AddOpenApi();
 
 builder.Services.AddMarten(options =>
 {
-    options.AutoCreateSchemaObjects = Weasel.Core.AutoCreate.All;
+    options.AutoCreateSchemaObjects = JasperFx.AutoCreate.All;
     options.Connection(builder.Configuration.GetConnectionString("Marten")!);
     options.UseSystemTextJsonForSerialization();
-    options.Projections.Add<CompanyProjection>(Marten.Events.Projections.ProjectionLifecycle.Inline);
+    options.Projections.Add<CompanyProjection>(ProjectionLifecycle.Inline);
 });
 
 var app = builder.Build();
