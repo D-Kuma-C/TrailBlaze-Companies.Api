@@ -1,3 +1,5 @@
+
+name: trailblaze-company-service
 services:
   company-db: # Hostname for the database
     image: postgres:latest
