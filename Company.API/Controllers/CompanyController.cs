@@ -23,7 +23,7 @@ namespace company.Api.Controllers
 
         public record CompanyCreatedRequest(string name, string CVR, CompanyCreated.CompanyStatus Status, string contact_name, string contract_email, string contract_phone, string street, string city, ushort zip);
 
-        [HttpPut("student")]
+        [HttpPut("company")]
         public async Task<IActionResult> CreateStudent([FromBody] CompanyCreatedRequest companyCreatedRequest)
         {
             var company = new CompanyCreated()
