@@ -1,7 +1,6 @@
-﻿using company.Api.Events;
-using company.Api.Model;
+﻿using company.Shared.Events;
+using company.Shared.Models;
 using Marten;
-using Marten.Internal.Storage;
 using Microsoft.AspNetCore.Mvc;
 
 namespace company.Api.Controllers

@@ -1,5 +1,5 @@
-﻿using company.Api.Events;
-using company.Api.Model;
+﻿using company.Shared.Events;
+using company.Shared.Models;
 using Marten.Events.Aggregation;
 
 namespace company.Api.Projection
