@@ -12,8 +12,30 @@ services:
       - "1235:5432"
     volumes:
       - company-db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
     networks:
       - trailblaze_net
+
+  company-backend:
+    container_name: company-api
+    restart: unless-stopped
+    build: 
+      context: .
+      dockerfile: Company.API/Dockerfile
+    ports:
+      - 7147:8081
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+    depends_on:
+      company-db:
+        condition: service_healthy
+    networks:
+      - trailblaze_net
+    
 
 volumes:
   company-db-data:
