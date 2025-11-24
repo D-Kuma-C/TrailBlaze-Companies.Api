@@ -1,7 +1,11 @@
 using company.Api.Projection;
+using company.Infrastructure;
+using company.Shared.Extensions;
 using JasperFx.Events.Projections;
 using Marten;
+using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
+using Serilog;
 
 public class Program
 {
@@ -21,6 +25,11 @@ public class Program
         builder.Services.AddControllers();
         // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
         builder.Services.AddOpenApi();
+        builder.Host.UseSerilog();
+
+        builder.Services.BootstrapApplication(company.Shared.Settings.companyApiName);
+
+        builder.Services.AddTransient<IOutboxRepository, OutboxRepository>();
 
         builder.Services.AddMarten(options =>
         {
@@ -28,6 +37,11 @@ public class Program
             options.Connection(builder.Configuration.GetConnectionString("Marten")!);
             options.UseSystemTextJsonForSerialization();
             options.Projections.Add<CompanyProjection>(ProjectionLifecycle.Inline);
+        });
+
+        builder.Services.AddDbContext<CompanyDbContext>(options =>
+        {
+            options.UseNpgsql(builder.Configuration.GetConnectionString("Marten")!).UseSnakeCaseNamingConvention();
         });
 
         var app = builder.Build();

@@ -3,15 +3,16 @@ name: trailblaze-company-service
 services:
   company-db: # Hostname for the database
     image: postgres:latest
+    container_name: company-db
     restart: always
     environment:
       POSTGRES_USER: postgres # Brug den rigtige bruger
       POSTGRES_PASSWORD: 1235 # Brug den rigtige adgangskode
       POSTGRES_DB: company_db # maintenance database
     ports:
-      - "1235:5432"
+      - 1235:5432
     volumes:
-      - company-db-data:/var/lib/postgresql
+      - companyDbData:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 5s
@@ -38,7 +39,7 @@ services:
     
 
 volumes:
-  company-db-data:
+  companyDbData:
 
 networks:
   trailblaze_net:
