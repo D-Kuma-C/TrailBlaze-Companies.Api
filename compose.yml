@@ -27,7 +27,7 @@ services:
       context: .
       dockerfile: Company.API/Dockerfile
     ports:
-      - 7147:8081
+      - 7147:8080
     environment:
       ASPNETCORE_ENVIRONMENT: Development
     depends_on:
