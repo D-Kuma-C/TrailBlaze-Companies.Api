@@ -1,0 +1,6 @@
+@company.EventDispatcher_HostAddress = http://localhost:5213
+
+GET {{company.EventDispatcher_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
