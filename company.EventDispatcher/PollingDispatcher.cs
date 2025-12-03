@@ -21,8 +21,9 @@ public class PollingDispatcher : BackgroundService
             {
                 await dispatchService.GetAndPublishMessages();
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                logger.LogError(ex, "Error occurred while dispatching messages.");
             }
             await Task.Delay(10000, stoppingToken);
 

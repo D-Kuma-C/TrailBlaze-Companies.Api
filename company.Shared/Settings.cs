@@ -11,6 +11,7 @@ public class Settings
     public static string employeeSubscriberName = "employee-subscriber";
     public static string studentSubscriberName = "student-subscriber";
     public static string studentEventDispatcherName = "student-eventdispatcher";
+    public static string companyEventDispatcherName = "company-eventdispatcher";
 
 
     public static string[] additionalSources = [studentApiName, "dafda", "dafda-extentions", companyApiName, employeeApiName, "outbox", studentEventDispatcherName, studentSubscriberName, companySubscriberName, cvparserSubscriberName, employeeSubscriberName];

@@ -14,7 +14,7 @@ public interface IDispatchService
 
 public class DispatchService : IDispatchService
 {
-    public static ActivitySource ActivitySource = new ActivitySource(Settings.companySubscriberName, "1.0.0");
+    public static ActivitySource ActivitySource = new ActivitySource(Settings.companyEventDispatcherName, "1.0.0");
     public static TextMapPropagator Propagator = Propagators.DefaultTextMapPropagator;
 
     private readonly IOutboxRepository outboxRepository;
@@ -35,7 +35,6 @@ public class DispatchService : IDispatchService
         {
             try
             {
-
                 var parentContext = Propagator.Extract(default, outboxItem, (carrier, key) => !string.IsNullOrEmpty(carrier.Traceparent) ? [carrier.Traceparent] : default);
                 Baggage.Current = parentContext.Baggage;
                 using var activity = ActivitySource.StartActivity("Dispatching message", ActivityKind.Producer, parentContext.ActivityContext);

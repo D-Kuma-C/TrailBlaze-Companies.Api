@@ -20,7 +20,7 @@ builder.Services.AddDbContext<CompanyDbContext>(options =>
 });
 builder.Services.AddSerilog();
 
-builder.Services.BootstrapApplication(Settings.studentEventDispatcherName);
+builder.Services.BootstrapApplication(Settings.companyEventDispatcherName);
 
 builder.Services.AddLogging();
 
