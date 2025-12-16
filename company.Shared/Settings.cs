@@ -14,5 +14,5 @@ public class Settings
     public static string companyEventDispatcherName = "company-eventdispatcher";
 
 
-    public static string[] additionalSources = [studentApiName, "dafda", "dafda-extentions", companyApiName, employeeApiName, "outbox", studentEventDispatcherName, studentSubscriberName, companySubscriberName, cvparserSubscriberName, employeeSubscriberName];
+    public static string[] additionalSources = [studentApiName, "dafda", "dafda-extentions", companyApiName, employeeApiName, "outbox", studentEventDispatcherName, studentSubscriberName, companyEventDispatcherName, companySubscriberName, cvparserSubscriberName, employeeSubscriberName];
 }

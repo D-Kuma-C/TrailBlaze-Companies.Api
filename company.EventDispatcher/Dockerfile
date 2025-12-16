@@ -19,8 +19,8 @@ RUN dotnet publish "company.EventDispatcher.csproj" -c $BUILD_CONFIGURATION -o /
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
-COPY ["company.EventDispatcher/wait-for-kafka.sh", "/usr/local/bin/"]
-RUN chmod +x /usr/local/bin/wait-for-kafka.sh
-#ENTRYPOINT ["dotnet", "company.EventDispatcher.dll"]
-ENTRYPOINT ["wait-for-kafka.sh"]
-CMD ["dotnet", "company.EventDispatcher.dll"]
+# COPY ["company.EventDispatcher/wait-for-kafka.sh", "/usr/local/bin/"]
+# RUN chmod +x /usr/local/bin/wait-for-kafka.sh
+ENTRYPOINT ["dotnet", "company.EventDispatcher.dll"]
+# ENTRYPOINT ["wait-for-kafka.sh"]
+# CMD ["dotnet", "company.EventDispatcher.dll"]

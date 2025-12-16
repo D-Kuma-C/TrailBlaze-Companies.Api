@@ -45,7 +45,7 @@ services:
       dockerfile: company.EventDispatcher/Dockerfile
     environment:
       ASPNETCORE_ENVIRONMENT: Development
-      KAFKA_BOOTSTRAP: kafka-server:9092
+      #KAFKA_BOOTSTRAP: kafka-server:9092
     depends_on:
       company-db:
         condition: service_healthy

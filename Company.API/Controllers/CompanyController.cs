@@ -1,4 +1,5 @@
-﻿using company.Shared.Events;
+﻿using company.Infrastructure;
+using company.Shared.Events;
 using company.Shared.Models;
 using Marten;
 using Microsoft.AspNetCore.Mvc;
@@ -12,12 +13,14 @@ namespace company.Api.Controllers
         private readonly ILogger<CompanyController> _logger;
         private readonly IDocumentStore _store;
         private readonly IQuerySession _querySession;
+        private readonly IOutboxRepository _outboxRepository;
 
-        public CompanyController(ILogger<CompanyController> logger, IDocumentStore store, IQuerySession querySession)
+        public CompanyController(ILogger<CompanyController> logger, IDocumentStore store, IQuerySession querySession, IOutboxRepository outboxRepository)
         {
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _store = store ?? throw new ArgumentNullException(nameof(store));
-            _querySession = querySession;
+            _querySession = querySession ?? throw new ArgumentNullException(nameof(querySession));
+            _outboxRepository = outboxRepository ?? throw new ArgumentNullException(nameof(outboxRepository));
         }
 
         public record CompanyCreatedRequest(string name, string CVR, CompanyCreated.CompanyStatus Status, string contact_name, string contract_email, string contract_phone, string street, string city, ushort zip);
@@ -43,6 +46,9 @@ namespace company.Api.Controllers
 
             await using var session = _store.LightweightSession();
             session.Events.StartStream(company.Id, company);
+
+            _outboxRepository.AddOutboxMessage(new OutboxMessage(company));
+            await _outboxRepository.SaveChangesAsync();
 
             await session.SaveChangesAsync();
             return Ok(company);
