@@ -65,9 +65,9 @@ public class Company
     }
     public void Apply(RequirementsUpdated requirementsUpdated)
     {
-        Personality = requirementsUpdated.RequirementsOfStudent.Personality;
-        ParsedSkills = requirementsUpdated.RequirementsOfStudent.Skills;
-        work_style = requirementsUpdated.RequirementsOfStudent.work_style;
+        Personality = requirementsUpdated.Personality;
+        ParsedSkills = requirementsUpdated.Skills;
+        work_style = requirementsUpdated.work_style;
         DateModified = DateTime.Now.ToString("G");
     }
     public void Apply(SkillsUpdated skillsUpdated)
