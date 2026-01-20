@@ -33,7 +33,8 @@ public class IntegrationTest : IDisposable
             contract_phone: "12345678",
             street: "Test Street 1",
             city: "Test City",
-            zip: 1234
+            Preliminarynotes: "Some preliminary notes",
+            zip: 1234 
         );
         var result = await _fixture.DefaultHttpClient.PutAsJsonAsync("/Company/company", request);
         var content = await result.Content.ReadFromJsonAsync<CompanyCreated>();
