@@ -16,18 +16,19 @@ public class Company
     public ushort Zip { get; set; } // postnummer 
 
     public string workenviroment { get; set; } = string.Empty; // the work environment of the company.
-    public string IBAN { get; set; } = string.Empty; // International Bank Account Number has a length of 18 characters.
-    public string BIC { get; set; } = string.Empty; // Business Identifier Code has a length of 8 or 11 characters.
-    public int EAN { get; set; } // European Article Number has a max length of 13 characters. 
+    public string IBAN { get; set; } = string.Empty; // International Bank Account Number has a length of 18 characters and contains a country code DK is denmarks and country is always first.
+    public string BIC { get; set; } = string.Empty; // Business Identifier Code has a length of 8 or 11 characters.  DABAFIHX for Danske Bank, Helsinki (DABA=Bank, FI=Finland, HX=Helsinki);
+    public string EAN { get; set; } = string.Empty; // European Article Number has a max length of 13 characters. example(5798 000 36 33 66)   
+    public string VatCode { get; set; } = string.Empty; // vatcode example GB123456789 max length is 11 characters
     public string PreliminaryNotes { get; set; } = string.Empty; // notes associated with the company registration  
     public List<StudentSkills> ParsedSkills { get; set; } = []; // the skills required for the student to have
-    public List<CompanyRequirementsOfStudent> RequirementsOfStudent { get; set; } = []; 
+    public List<CompanyRequirementsOfStudent> RequirementsOfStudent { get; set; } = [];
     public string Personality { get; set; } = string.Empty; // the personality traits desired in a student
     public string work_style { get; set; } = string.Empty; // the work style preferred by the company for the student I.E an independent worker or a team player.
     public string Created { get; set; } = string.Empty; // Only for CompanyCreated
     public string DateModified { get; set; } = string.Empty; // For every update and CompanyCreated 
 
-    
+
 
 
 
@@ -42,14 +43,11 @@ public class Company
         contact_phone = companyCreated.contact_phone;
         Street = companyCreated.Street;
         City = companyCreated.City;
-        Zip = companyCreated.Zip; 
-        IBAN = companyCreated.IBAN; // slet IBAN,BIC,EAN de tilføjes ikke under tilføjelse af firmaet. De tilføjes først når firmaet er i en anden status.
-        BIC = companyCreated.BIC;
-        EAN = companyCreated.EAN; 
+        Zip = companyCreated.Zip;
         PreliminaryNotes = companyCreated.PreliminaryNotes;
         Created = DateTime.Now.ToString("G");
         DateModified = DateTime.Now.ToString("G");
-    } 
+    }
     public void Apply(RequirementsCreated requirementsCreated)
     {
 
@@ -57,19 +55,50 @@ public class Company
         Personality = requirementsCreated.Personality;
         ParsedSkills = requirementsCreated.Skills;
         work_style = requirementsCreated.work_style;
-        
-        
-    } 
+
+
+    }
     public void Apply(RequirementsUpdated requirementsUpdated)
     {
         Personality = requirementsUpdated.RequirementsOfStudent.Personality;
         ParsedSkills = requirementsUpdated.RequirementsOfStudent.Skills;
         work_style = requirementsUpdated.RequirementsOfStudent.work_style;
         DateModified = DateTime.Now.ToString("G");
-    } 
+    }
     public void Apply(SkillsUpdated skillsUpdated)
     {
         ParsedSkills = skillsUpdated.Skills;
+        DateModified = DateTime.Now.ToString("G");
+    }
+    public void Apply(CompanyGeneralInformationUpdate companyGeneralInformationUpdate)
+    {
+        Name = companyGeneralInformationUpdate.Name;
+        CVR = companyGeneralInformationUpdate.CVR;
+        Status = companyGeneralInformationUpdate.Status;
+        contact_name = companyGeneralInformationUpdate.contact_name;
+        contact_email = companyGeneralInformationUpdate.contact_email;
+        contact_phone = companyGeneralInformationUpdate.contact_phone;
+        Street = companyGeneralInformationUpdate.Street;
+        City = companyGeneralInformationUpdate.City;
+        Zip = companyGeneralInformationUpdate.Zip;
+
+        PreliminaryNotes = companyGeneralInformationUpdate.PreliminaryNotes;
+        DateModified = DateTime.Now.ToString("G");
+    }
+    public void Apply(CompanyPaymentInformationProcessed companyPaymentInformationProcessed)
+    {
+        IBAN = companyPaymentInformationProcessed.IBAN;
+        BIC = companyPaymentInformationProcessed.BIC;
+        EAN = companyPaymentInformationProcessed.EAN; 
+        VatCode = companyPaymentInformationProcessed.VatCode;
+
+    }
+    public void Apply(CompanyPaymentinformationUpdated companyPaymentInformationUpdated)
+    {
+        IBAN = companyPaymentInformationUpdated.IBAN;
+        BIC = companyPaymentInformationUpdated.BIC;
+        EAN = companyPaymentInformationUpdated.EAN; 
+        VatCode = companyPaymentInformationUpdated.VatCode;
         DateModified = DateTime.Now.ToString("G");
     }
 }
