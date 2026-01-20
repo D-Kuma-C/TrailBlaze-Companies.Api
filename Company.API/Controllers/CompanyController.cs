@@ -23,7 +23,7 @@ namespace company.Api.Controllers
             _outboxRepository = outboxRepository ?? throw new ArgumentNullException(nameof(outboxRepository));
         }
 
-        public record CompanyCreatedRequest(string name, string CVR, CompanyCreated.CompanyStatus Status, string contact_name, string contract_email, string contract_phone, string street, string city, ushort zip);
+        public record CompanyCreatedRequest(string name, string CVR, CompanyCreated.CompanyStatus Status, string contact_name, string contract_email, string contract_phone, string street, string city, ushort zip, string Preliminarynotes);
 
         [HttpPut("company")]
         public async Task<IActionResult> CreateStudent([FromBody] CompanyCreatedRequest companyCreatedRequest)
@@ -39,6 +39,7 @@ namespace company.Api.Controllers
                 Street = companyCreatedRequest.street,
                 City = companyCreatedRequest.city,
                 Zip = companyCreatedRequest.zip,
+                PreliminaryNotes = companyCreatedRequest.Preliminarynotes,
                 Id = Guid.CreateVersion7()
             };
 
@@ -60,6 +61,86 @@ namespace company.Api.Controllers
             var companyObject = await _querySession.LoadAsync<Company>(id);
             _logger.LogInformation("Fetching Company with ID: {Id}", id);
             return Ok(companyObject);
+        }
+        [HttpPut("company/update/{id}")] 
+        public async Task<IActionResult> UpdateCompanyGeneralInformation([FromRoute] Guid id, [FromBody] CompanyGeneralInformationUpdate companyUpdate)
+        {
+            await using var session = _store.LightweightSession();
+            var company = await _querySession.LoadAsync<Company>(id);
+            if (company == null)
+            {
+                _logger.LogWarning("Company with ID: {Id} not found for update", id);
+                return NotFound();
+            }
+            var companyGeneralInfoUpdateEvent = new CompanyGeneralInformationUpdate
+            {
+               
+                Name = companyUpdate.Name,
+                CVR = companyUpdate.CVR,
+                Status = companyUpdate.Status,
+                contact_name = companyUpdate.contact_name,
+                contact_email = companyUpdate.contact_email,
+                contact_phone = companyUpdate.contact_phone,
+                Street = companyUpdate.Street,
+                City = companyUpdate.City,
+                Zip = companyUpdate.Zip,
+                PreliminaryNotes = companyUpdate.PreliminaryNotes
+            };
+            session.Events.Append(id, companyGeneralInfoUpdateEvent);
+            _outboxRepository.AddOutboxMessage(new OutboxMessage(companyGeneralInfoUpdateEvent));
+            await _outboxRepository.SaveChangesAsync();
+            await session.SaveChangesAsync();
+            _logger.LogInformation("Updated Company with ID: {Id}", id);
+            return Ok(companyGeneralInfoUpdateEvent);
+        }
+        [HttpPut("company/update/paymentinformation/{id}")] 
+        public async Task<IActionResult> UpdateCompanyPaymentInformation([FromRoute] Guid id, [FromBody] CompanyPaymentinformationUpdated paymentInfoUpdate)
+        {
+            await using var session = _store.LightweightSession();
+            var company = await _querySession.LoadAsync<Company>(id);
+            if (company == null)
+            {
+                _logger.LogWarning("Company with ID: {Id} not found for payment information update", id);
+                return NotFound();
+            }
+            var paymentInfoUpdateEvent = new CompanyPaymentinformationUpdated
+            {
+                IBAN = paymentInfoUpdate.IBAN,
+                BIC = paymentInfoUpdate.BIC,
+                EAN = paymentInfoUpdate.EAN,
+                AccountNumber = paymentInfoUpdate.AccountNumber,
+                RegNumber = paymentInfoUpdate.RegNumber,
+                VatCode = paymentInfoUpdate.VatCode
+            };
+            session.Events.Append(id, paymentInfoUpdateEvent);
+            _outboxRepository.AddOutboxMessage(new OutboxMessage(paymentInfoUpdateEvent));
+            await _outboxRepository.SaveChangesAsync();
+            await session.SaveChangesAsync();
+            _logger.LogInformation("Updated Payment Information for Company with ID: {Id}", id);
+            return Ok(paymentInfoUpdateEvent);
+        }
+        [HttpPut("company/update/requirements/{id}")] 
+        public async Task<IActionResult> UpdateCompanyRequirementsOfStudent([FromRoute] Guid id, [FromBody] RequirementsUpdated requirementsUpdate)
+        {
+            await using var session = _store.LightweightSession();
+            var company = await _querySession.LoadAsync<Company>(id);
+            if (company == null)
+            {
+                _logger.LogWarning("Company with ID: {Id} not found for requirements update", id);
+                return NotFound();
+            }
+            var requirementsUpdateEvent = new RequirementsUpdated
+            {
+                Skills = requirementsUpdate.Skills,              
+                Personality = requirementsUpdate.Personality,
+                work_style = requirementsUpdate.work_style
+            };
+            session.Events.Append(id, requirementsUpdateEvent);
+            _outboxRepository.AddOutboxMessage(new OutboxMessage(requirementsUpdateEvent));
+            await _outboxRepository.SaveChangesAsync();
+            await session.SaveChangesAsync();
+            _logger.LogInformation("Updated Requirements of Student for Company with ID: {Id}", id);
+            return Ok(requirementsUpdateEvent);
         }
     }
 }
