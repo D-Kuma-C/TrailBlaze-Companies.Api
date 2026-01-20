@@ -22,7 +22,12 @@ public class Company
     public string VatCode { get; set; } = string.Empty; // vatcode example GB123456789 max length is 11 characters
     public string PreliminaryNotes { get; set; } = string.Empty; // notes associated with the company registration  
     public List<StudentSkills> ParsedSkills { get; set; } = []; // the skills required for the student to have
-    public List<CompanyRequirementsOfStudent> RequirementsOfStudent { get; set; } = [];
+    public List<CompanyRequirementsOfStudent> RequirementsOfStudent { get; set; } = []; 
+
+    public string AccountNumber { get; set; } = string.Empty; // bank account number has a length of 10 characters.
+    public string RegNumber { get; set; } = string.Empty; // bank registration number has a length of 4 characters.
+
+
     public string Personality { get; set; } = string.Empty; // the personality traits desired in a student
     public string work_style { get; set; } = string.Empty; // the work style preferred by the company for the student I.E an independent worker or a team player.
     public string Created { get; set; } = string.Empty; // Only for CompanyCreated
@@ -90,6 +95,8 @@ public class Company
         IBAN = companyPaymentInformationProcessed.IBAN;
         BIC = companyPaymentInformationProcessed.BIC;
         EAN = companyPaymentInformationProcessed.EAN; 
+        RegNumber = companyPaymentInformationProcessed.RegNumber;
+        AccountNumber = companyPaymentInformationProcessed.AccountNumber;
         VatCode = companyPaymentInformationProcessed.VatCode;
 
     }
@@ -98,6 +105,8 @@ public class Company
         IBAN = companyPaymentInformationUpdated.IBAN;
         BIC = companyPaymentInformationUpdated.BIC;
         EAN = companyPaymentInformationUpdated.EAN; 
+        RegNumber = companyPaymentInformationUpdated.RegNumber;
+        AccountNumber = companyPaymentInformationUpdated.AccountNumber;
         VatCode = companyPaymentInformationUpdated.VatCode;
         DateModified = DateTime.Now.ToString("G");
     }

@@ -11,7 +11,7 @@ public class CompanyCreated
     public string contact_phone { get; set; } = string.Empty;
     public string Street { get; set; } = string.Empty;
     public string City { get; set; } = string.Empty;
-    public ushort Zip { get; set; } // postnummer 
+    public ushort Zip { get; set; } // postnummer  
     public string IBAN { get; set; } = string.Empty; // International Bank Account Number has a length of 18 characters.
     public string BIC { get; set; } = string.Empty; // Business Identifier Code has a length of 8 or 11 characters.
     public string EAN { get; set; } = string.Empty; // European Article Number has a length of 13 characters. 
