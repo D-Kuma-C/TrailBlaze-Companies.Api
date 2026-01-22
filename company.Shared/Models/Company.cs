@@ -16,7 +16,7 @@ public class Company
     public ushort Zip { get; set; } // postnummer 
 
     public string workenviroment { get; set; } = string.Empty; // the work environment of the company.
-    public string IBAN { get; set; } = string.Empty; // International Bank Account Number has a length of 18 characters and contains a country code DK is denmarks and country is always first.
+    public string IBAN { get; set; } = string.Empty; // International Bank Account Number has a length of 18 characters and contains a country code DK is denmarks and country is always first GB33BUKB20201555555555.
     public string BIC { get; set; } = string.Empty; // Business Identifier Code has a length of 8 or 11 characters.  DABAFIHX for Danske Bank, Helsinki (DABA=Bank, FI=Finland, HX=Helsinki);
     public string EAN { get; set; } = string.Empty; // European Article Number has a max length of 13 characters. example(5798 000 36 33 66)   
     public string VatCode { get; set; } = string.Empty; // vatcode example GB123456789 max length is 11 characters

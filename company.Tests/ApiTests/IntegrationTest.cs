@@ -39,4 +39,16 @@ public class IntegrationTest : IDisposable
         var result = await _fixture.DefaultHttpClient.PutAsJsonAsync("/Company/company", request);
         var content = await result.Content.ReadFromJsonAsync<CompanyCreated>();
     }
+    [Fact]
+    public async Task ShouldDeleteCompanyAndReturnIt()
+    {
+        var deleteRequest = new DeleteCompanyRequest (
+            Name: "Test Company",
+            CVR: "12345678"
+            );
+        var result = await _fixture.DefaultHttpClient.PutAsJsonAsync("/Company/company", deleteRequest);
+        var content = await result.Content.ReadFromJsonAsync<CompanyCreated>();
+
+    }
+            
 }
