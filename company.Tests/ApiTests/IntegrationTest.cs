@@ -1,6 +1,7 @@
 ﻿using company.Shared.Events;
 using company.Tests.Fixture;
 using System.Net.Http.Json;
+using System.Security.Cryptography;
 using static company.Api.Controllers.CompanyController;
 
 namespace company.Tests.ApiTests;
@@ -34,21 +35,94 @@ public class IntegrationTest : IDisposable
             street: "Test Street 1",
             city: "Test City",
             Preliminarynotes: "Some preliminary notes",
-            zip: 1234 
+            zip: 1234
         );
-        var result = await _fixture.DefaultHttpClient.PutAsJsonAsync("/Company/company", request);
-        var content = await result.Content.ReadFromJsonAsync<CompanyCreated>();
+        var result = await _fixture.DefaultHttpClient.PutAsJsonAsync("/Company/company", request); 
+        var content = await result.Content.ReadFromJsonAsync<CompanyCreated>(); 
+        Assert.True(result.IsSuccessStatusCode);
     }
     [Fact]
-    public async Task ShouldDeleteCompanyAndReturnIt()
+    public async Task ShouldDeleteCreatedCompanyAndReturnIt()
     {
-        var deleteRequest = new DeleteCompanyRequest (
+        var request = new CompanyCreatedRequest(
+            name: "Test Company",
+            CVR: "12345678",
+            Status: CompanyCreated.CompanyStatus.Interesseret,
+            contact_name: "John Doe",
+            contract_email: "company@gmail.com",
+            contract_phone: "12345678",
+            street: "Test Street 1",
+            city: "Test City",
+            Preliminarynotes: "Some preliminary notes",
+            zip: 1234
+        );
+
+        var result = await _fixture.DefaultHttpClient.PutAsJsonAsync("/Company/company", request);
+        var content = await result.Content.ReadFromJsonAsync<CompanyCreated>();
+        //first part of the test is to make a company whose id can be used to be deleted. 
+        var companyid = content!.Id;//id of the created company. is saved here so it can potentially be used to check if the company is deleted. And to delete the company.
+        var deleteRequest = new DeleteCompanyRequest(
             Name: "Test Company",
             CVR: "12345678"
             );
-        var result = await _fixture.DefaultHttpClient.PutAsJsonAsync("/Company/company", deleteRequest);
-        var content = await result.Content.ReadFromJsonAsync<CompanyCreated>();
+        var result2 = await _fixture.DefaultHttpClient.PutAsJsonAsync("company/delete/{id}", companyid);
+        var content2 = await result.Content.ReadFromJsonAsync<CompanyDeleted>(); 
+        Assert.True(result2.IsSuccessStatusCode);
 
     }
-            
+    [Fact]
+    public async Task ShouldCreateCompanyAndGetit()
+    {
+        var request = new CompanyCreatedRequest(
+            name: "Test Company",
+            CVR: "12345678",
+            Status: CompanyCreated.CompanyStatus.Interesseret,
+            contact_name: "John Doe",
+            contract_email: "company@gmail.com",
+            contract_phone: "12345678",
+            street: "Test Street 1",
+            city: "Test City",
+            Preliminarynotes: "Some preliminary notes",
+            zip: 1234
+        ); 
+       
+        var result = await _fixture.DefaultHttpClient.PutAsJsonAsync("/Company/company", request); 
+        var content = await result.Content.ReadFromJsonAsync<CompanyCreated>();
+        //first part of the test is to make a company whose id can be used to be gotten. 
+        var companyid = content!.Id; 
+        var getresult = await _fixture.DefaultHttpClient.GetAsync($"/Company/company/{companyid}");
+    }
+    public async Task ShouldAddPaymentInformationToCreatedCompany()
+    {
+        var request = new CompanyCreatedRequest(
+           name: "Test Company",
+           CVR: "12345678",
+           Status: CompanyCreated.CompanyStatus.Interesseret,
+           contact_name: "John Doe",
+           contract_email: "company@gmail.com",
+           contract_phone: "12345678",
+           street: "Test Street 1",
+           city: "Test City",
+           Preliminarynotes: "Some preliminary notes",
+           zip: 1234
+       );
+
+        var result = await _fixture.DefaultHttpClient.PutAsJsonAsync("/Company/company", request);
+        var content = await result.Content.ReadFromJsonAsync<CompanyCreated>();
+        //first part of the test is to make a company whose id can be used to add the paymentinformation to a Company. 
+        var companyId = content!.Id; 
+        var PaymentINfo = new AddCompanyPaymentInformationRequest(
+
+             IBAN: "DK5000400440116243",
+             BIC: "NDEADKKK",
+             EAN: "5798000551234",
+             AccountNumber: "16243",
+             RegNumber: "0044",
+             VatCode: "DK12345678"
+            ); 
+        var addPaymentInfoResult = await _fixture.DefaultHttpClient.PutAsJsonAsync($"/Company/company/{companyId}/paymentinformation", PaymentINfo);
+        var contentOfPaymentInfo = await addPaymentInfoResult.Content.ReadFromJsonAsync<AddCompanyPaymentInformationRequest>(); 
+        Assert.True(addPaymentInfoResult.IsSuccessStatusCode);
+        Assert.True(PaymentINfo.IBAN == contentOfPaymentInfo.IBAN); 
+    }
 }

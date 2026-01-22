@@ -8,6 +8,7 @@ namespace company.Shared.Events
 {
     public class CompanyPaymentinformationUpdated
     {
+        public Guid Id { get; set; }
         public string IBAN { get; set; } = string.Empty;
         public string BIC { get; set; } = string.Empty;
         public string EAN { get; set; } = string.Empty;

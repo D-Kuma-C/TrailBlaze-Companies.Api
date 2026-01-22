@@ -116,7 +116,7 @@ namespace company.Api.Controllers
             return Ok(companyGeneralInfoUpdateEvent);
         }
         
-        [HttpPut("company/Add/paymentinformation")] 
+        [HttpPut("company/Add/paymentinformation{id}")] 
             public async Task<IActionResult> AddCompanyPaymentinformation([FromRoute] Guid id, [FromBody] AddCompanyPaymentInformationRequest companyPaymentInformationProcessed)
         {
             await using var session = _store.LightweightSession(); 
@@ -142,7 +142,7 @@ namespace company.Api.Controllers
             _logger.LogInformation("Added Payment Information for Company with ID: {Id}", id);
             return Ok(paymentInfoEvent);
         }
-
+        
         [HttpPut("company/Add/requirements/{id}")] 
         public async Task<IActionResult> AddCompanyRequirementsOfStudent([FromRoute] Guid id, [FromBody] RequirementsCreated requirementsCreated)
         {
@@ -166,7 +166,7 @@ namespace company.Api.Controllers
             _logger.LogInformation("Added Requirements of Student for Company with ID: {Id}", id);
             return Ok(requirementsEvent);
         }
-
+        
         [HttpPut("company/update/paymentinformation/{id}")]
         public async Task<IActionResult> UpdateCompanyPaymentInformation([FromRoute] Guid id, [FromBody] CompanyPaymentinformationUpdated paymentInfoUpdate)
         {
@@ -186,32 +186,32 @@ namespace company.Api.Controllers
                 RegNumber = paymentInfoUpdate.RegNumber,
                 VatCode = paymentInfoUpdate.VatCode
             };
-            if (!paymentInfoUpdate.EAN.All(char.IsDigit))
-            {
-                _logger.LogWarning("Invalid EAN format for Company with ID: {Id}", id);
-                return BadRequest("EAN must contain only numeric characters.");
-            }
-                if (paymentInfoUpdate.EAN.Length < 8 || paymentInfoUpdate.EAN.Length > 13)
-            {
-                _logger.LogWarning("Invalid EAN length for Company with ID: {Id}", id);
-                return BadRequest("EAN must be between 8 and 13 characters long.");
+            //if (!paymentInfoUpdate.EAN.All(char.IsDigit))
+            //{
+            //    _logger.LogWarning("Invalid EAN format for Company with ID: {Id}", id);
+            //    return BadRequest("EAN must contain only numeric characters.");
+            //}
+            //    if (paymentInfoUpdate.EAN.Length < 8 || paymentInfoUpdate.EAN.Length > 13)
+            //{
+            //    _logger.LogWarning("Invalid EAN length for Company with ID: {Id}", id);
+            //    return BadRequest("EAN must be between 8 and 13 characters long.");
 
-            } 
-                if (!paymentInfoUpdate.BIC.All(char.IsLetter))
-            {
-                _logger.LogWarning("Invalid BIC format for Company with ID: {Id}", id);
-                return BadRequest("BIC must contain only alphabetic characters.");
-            }
-            if (!paymentInfoUpdate.BIC.All(char.IsUpper))
-            {
-                _logger.LogWarning("Invalid BIC format for Company with ID: {Id}", id);
-                return BadRequest("BIC must contain only Uppercase alphabetic characters.");
-            }
-            if (paymentInfoUpdate.BIC.Length <8 || paymentInfoUpdate.BIC.Length >11)
-            {
-                _logger.LogWarning("Invalid BIC length for Company with ID: {Id}", id);
-                return BadRequest("BIC must be between 8 and 11 characters long.");
-            }
+            //} 
+            //    if (!paymentInfoUpdate.BIC.All(char.IsLetter))
+            //{
+            //    _logger.LogWarning("Invalid BIC format for Company with ID: {Id}", id);
+            //    return BadRequest("BIC must contain only alphabetic characters.");
+            //}
+            //if (!paymentInfoUpdate.BIC.All(char.IsUpper))
+            //{
+            //    _logger.LogWarning("Invalid BIC format for Company with ID: {Id}", id);
+            //    return BadRequest("BIC must contain only Uppercase alphabetic characters.");
+            //}
+            //if (paymentInfoUpdate.BIC.Length <8 || paymentInfoUpdate.BIC.Length >11)
+            //{
+            //    _logger.LogWarning("Invalid BIC length for Company with ID: {Id}", id);
+            //    return BadRequest("BIC must be between 8 and 11 characters long.");
+            //}
         
             
             session.Events.Append(id, paymentInfoUpdateEvent);
@@ -221,6 +221,7 @@ namespace company.Api.Controllers
             _logger.LogInformation("Updated Payment Information for Company with ID: {Id}", id);
             return Ok(paymentInfoUpdateEvent);
         }
+        
         [HttpPut("company/update/requirements/{id}")] 
         public async Task<IActionResult> UpdateCompanyRequirementsOfStudent([FromRoute] Guid id, [FromBody] RequirementsUpdated requirementsUpdate)
         {
@@ -260,9 +261,9 @@ namespace company.Api.Controllers
                 Name = company.Name,
                 CVR = company.CVR
             };
-            session.Events.Append(id, companyDeletedEvent);
-            _outboxRepository.AddOutboxMessage(new OutboxMessage(companyDeletedEvent));
-            await _outboxRepository.SaveChangesAsync();
+            session.Events.ArchiveStream(id);
+            session.HardDelete(company);
+            
             await session.SaveChangesAsync();
             _logger.LogInformation("Deleted Company with ID: {Id},{Name},{CVR}", id,company.Name,company.CVR);
             return Ok(companyDeletedEvent);
@@ -290,9 +291,9 @@ namespace company.Api.Controllers
         }
 
         
-        public bool IsAllUppercase(string str)
-        {
-            return str.All(char.IsUpper);
-        }
+        //public bool IsAllUppercase(string str)
+        //{
+        //    return str.All(char.IsUpper);
+        //}
     }
 }
