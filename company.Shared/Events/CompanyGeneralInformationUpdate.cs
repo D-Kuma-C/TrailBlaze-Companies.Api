@@ -1,14 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using static company.Shared.Events.CompanyCreated;
+﻿using static company.Shared.Events.CompanyCreated;
 
 namespace company.Shared.Events
 {
     public class CompanyGeneralInformationUpdate
-    { 
+    {
         public Guid Id { get; set; }
         public string Name { get; set; } = string.Empty;
         public string CVR { get; set; } = string.Empty;
