@@ -88,9 +88,10 @@ public class IntegrationTest : IDisposable
         var result = await _fixture.DefaultHttpClient.PutAsJsonAsync("/Company/company", request);
         var content = await result.Content.ReadFromJsonAsync<CompanyCreated>();
         //first part of the test is to make a company whose id can be used to be gotten. 
-        var companyid = content!.Id;
+        var companyid = content.Id;
         var getresult = await _fixture.DefaultHttpClient.GetAsync($"/Company/company/{companyid}");
     }
+    [Fact]
     public async Task ShouldAddPaymentInformationToCreatedCompany()
     {
         var request = new CompanyCreatedRequest(
@@ -109,7 +110,7 @@ public class IntegrationTest : IDisposable
         var result = await _fixture.DefaultHttpClient.PutAsJsonAsync("/Company/company", request);
         var content = await result.Content.ReadFromJsonAsync<CompanyCreated>();
         //first part of the test is to make a company whose id can be used to add the paymentinformation to a Company. 
-        var companyId = content!.Id;
+        var companyId = content.Id;
         var PaymentINfo = new UpdateCompanyPaymentinformationRequest(
 
              IBAN: "DK5000400440116243",
@@ -123,5 +124,49 @@ public class IntegrationTest : IDisposable
         var contentOfPaymentInfo = await addPaymentInfoResult.Content.ReadFromJsonAsync<UpdateCompanyPaymentinformationRequest>();
         Assert.True(addPaymentInfoResult.IsSuccessStatusCode);
         Assert.True(PaymentINfo.IBAN == contentOfPaymentInfo.IBAN);
-    }
+    } 
+    public async Task ShouldUpdatePaymentinformationofCreatedCompany()
+    {
+        var request = new CompanyCreatedRequest(
+           name: "Test Company",
+           CVR: "12345678",
+           Status: CompanyCreated.CompanyStatus.Interesseret,
+           contact_name: "John Doe",
+           contract_email: "company@gmail.com",
+           contract_phone: "12345678",
+           street: "Test Street 1",
+           city: "Test City",
+           Preliminarynotes: "Some preliminary notes",
+           zip: 1234
+       );
+
+        var result = await _fixture.DefaultHttpClient.PutAsJsonAsync("/Company/company", request);
+        var content = await result.Content.ReadFromJsonAsync<CompanyCreated>();
+        //first part of the test is to make a company whose id can be used to add the paymentinformation to a Company. 
+        var companyId = content.Id;
+        var PaymentINfo = new UpdateCompanyPaymentinformationRequest(
+
+             IBAN: "DK5000400440116243",
+             BIC: "NDEADKKK",
+             EAN: "5798000551234",
+             AccountNumber: "16243",
+             RegNumber: "0044",
+             VatCode: "DK12345678"
+            );
+        var addPaymentInfoResult = await _fixture.DefaultHttpClient.PutAsJsonAsync($"/Company/company/{companyId}/paymentinformation", PaymentINfo);
+        var contentOfPaymentInfo = await addPaymentInfoResult.Content.ReadFromJsonAsync<UpdateCompanyPaymentinformationRequest>();
+
+        var PaymentINfo2 = new UpdateCompanyPaymentinformationRequest(
+
+            IBAN: "12",
+            BIC: "ada",
+            EAN: "23",
+            AccountNumber: "32",
+            RegNumber: "0",
+            VatCode: "DK"
+           );
+        var addPaymentInfoResult2 = await _fixture.DefaultHttpClient.PutAsJsonAsync($"/Company/company/{companyId}/paymentinformation", PaymentINfo2);
+        var contentOfPaymentInfo2 = await addPaymentInfoResult.Content.ReadFromJsonAsync<UpdateCompanyPaymentinformationRequest>();
+        Assert.True(PaymentINfo.IBAN != contentOfPaymentInfo2.IBAN);
+    } 
 }
