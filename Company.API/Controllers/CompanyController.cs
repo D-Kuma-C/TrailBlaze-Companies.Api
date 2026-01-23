@@ -54,7 +54,25 @@ namespace company.Api.Controllers
             ); 
         public record SkillsUpdatedRequest(
           List<StudentSkills> Skills
-            );
+            ); 
+        public record personalityUpdateRequest(
+            string Personality
+            ); 
+        public record WorkStyleUpdateRequest(
+            string WorkStyle
+            ); 
+        public record UpdateIBANRequest(
+         string IBAN
+            ); 
+        public record UpdateBICRequest(
+         string BIC
+            ); 
+        public record UpdateEANRequest(
+          string EAN  ); 
+        public record UpdateAccountNumberRequest(
+           string accountNumber );
+        public record UpdateRegNumberRequest(
+            string regNumber);
         [HttpPut("company")]
         public async Task<IActionResult> CreateCompany([FromBody] CompanyCreatedRequest companyCreatedRequest)
         {
@@ -301,7 +319,7 @@ namespace company.Api.Controllers
             return Ok(parsedSkillsUpdateEvent);
         }
         [HttpPatch("company/update/personality{id}")]
-        public async Task<IActionResult> UpdateCompanyPersonality([FromRoute] Guid id, [FromBody] RequirementsRequest personalityUpdate)
+        public async Task<IActionResult> UpdateCompanyPersonality([FromRoute] Guid id, [FromBody] personalityUpdateRequest personalityUpdate)
         {
             await using var session = _store.LightweightSession();
             var company = await _querySession.LoadAsync<Company>(id);
@@ -321,7 +339,132 @@ namespace company.Api.Controllers
             _logger.LogInformation("Updated Personality for Company with ID: {Id}", id);
             return Ok(personalityUpdateEvent);
         }
-
+        [HttpPatch("company/update/Workstyle")]
+        public async Task<IActionResult> UpdateCompanyWorkStyle([FromRoute] Guid id, [FromBody] WorkStyleUpdateRequest workStyleUpdate)
+        {
+            await using var session = _store.LightweightSession();
+            var company = await _querySession.LoadAsync<Company>(id);
+            if (company == null)
+            {
+                _logger.LogWarning("Company with ID: {Id} not found for work style update", id);
+                return NotFound();
+            }
+            var workStyleUpdateEvent = new WorkStyleUpdated
+            {
+                WorkStyle = workStyleUpdate.WorkStyle
+            };
+            session.Events.Append(id, workStyleUpdateEvent);
+            _outboxRepository.AddOutboxMessage(new OutboxMessage(workStyleUpdateEvent));
+            await _outboxRepository.SaveChangesAsync();
+            await session.SaveChangesAsync();
+            _logger.LogInformation("Updated Work Style for Company with ID: {Id}", id);
+            return Ok(workStyleUpdateEvent);
+        }
+        [HttpPatch("company/update/IBAN")]
+        public async Task<IActionResult> UpdateCompanyIBAN([FromRoute] Guid id, [FromBody] UpdateIBANRequest IBANUpdate)
+        {
+            await using var session = _store.LightweightSession();
+            var company = await _querySession.LoadAsync<Company>(id);
+            if (company == null)
+            {
+                _logger.LogWarning("Company with ID: {Id} not found for work style update", id);
+                return NotFound();
+            }
+            var IBANUpdateEvent = new IBANUpdated
+            {
+                IBAN = IBANUpdate.IBAN
+            };
+            session.Events.Append(id, IBANUpdateEvent);
+            _outboxRepository.AddOutboxMessage(new OutboxMessage(IBANUpdateEvent));
+            await _outboxRepository.SaveChangesAsync();
+            await session.SaveChangesAsync();
+            _logger.LogInformation("Updated Work Style for Company with ID: {Id}", id);
+            return Ok(IBANUpdateEvent);
+        }
+        [HttpPatch("company/update/BIC")]
+        public async Task<IActionResult> UpdateCompanyBIC([FromRoute] Guid id, [FromBody] UpdateBICRequest BICUpdate)
+        {
+            await using var session = _store.LightweightSession();
+            var company = await _querySession.LoadAsync<Company>(id);
+            if (company == null)
+            {
+                _logger.LogWarning("Company with ID: {Id} not found for BIC update", id);
+                return NotFound();
+            }
+            var BICUpdateEvent = new BICUpdated
+            {
+                BIC = BICUpdate.BIC
+            };
+            session.Events.Append(id, BICUpdateEvent);
+            _outboxRepository.AddOutboxMessage(new OutboxMessage(BICUpdateEvent));
+            await _outboxRepository.SaveChangesAsync();
+            await session.SaveChangesAsync();
+            _logger.LogInformation("Updated BIC for Company with ID: {Id}", id);
+            return Ok(BICUpdateEvent);
+        }
+        [HttpPatch("company/update/EAN")]
+        public async Task<IActionResult> UpdateCompanyEAN([FromRoute] Guid id, [FromBody] UpdateEANRequest EANUpdate)
+        {
+            await using var session = _store.LightweightSession();
+            var company = await _querySession.LoadAsync<Company>(id);
+            if (company == null)
+            {
+                _logger.LogWarning("Company with ID: {Id} not found for EAN update", id);
+                return NotFound();
+            }
+            var EANUpdateEvent = new EANUpdated
+            {
+                EAN = EANUpdate.EAN
+            };
+            session.Events.Append(id, EANUpdateEvent);
+            _outboxRepository.AddOutboxMessage(new OutboxMessage(EANUpdateEvent));
+            await _outboxRepository.SaveChangesAsync();
+            await session.SaveChangesAsync();
+            _logger.LogInformation("Updated EAN for Company with ID: {Id}", id);
+            return Ok(EANUpdateEvent);
+        } 
+        [HttpPatch("company/update/AccountNumber")]
+        public async Task<IActionResult> UpdateCompanyAccountNumber([FromRoute] Guid id, [FromBody] UpdateAccountNumberRequest accountNumberUpdate)
+        {
+            await using var session = _store.LightweightSession();
+            var company = await _querySession.LoadAsync<Company>(id);
+            if (company == null)
+            {
+                _logger.LogWarning("Company with ID: {Id} not found for Account Number update", id);
+                return NotFound();
+            }
+            var accountNumberUpdateEvent = new AccountNumberUpdated
+            {
+                AccountNumber = accountNumberUpdate.accountNumber
+            };
+            session.Events.Append(id, accountNumberUpdateEvent);
+            _outboxRepository.AddOutboxMessage(new OutboxMessage(accountNumberUpdateEvent));
+            await _outboxRepository.SaveChangesAsync();
+            await session.SaveChangesAsync();
+            _logger.LogInformation("Updated Account Number for Company with ID: {Id}", id);
+            return Ok(accountNumberUpdateEvent);
+        }
+        [HttpPatch("company/update/RegNumber")]
+        public async Task<IActionResult> UpdateCompanyRegNumber([FromRoute] Guid id, [FromBody] UpdateRegNumberRequest regNumberUpdate)
+        {
+            await using var session = _store.LightweightSession();
+            var company = await _querySession.LoadAsync<Company>(id);
+            if (company == null)
+            {
+                _logger.LogWarning("Company with ID: {Id} not found for Reg Number update", id);
+                return NotFound();
+            }
+            var regNumberUpdateEvent = new RegNumberUpdated
+            {
+                RegNumber = regNumberUpdate.regNumber
+            };
+            session.Events.Append(id, regNumberUpdateEvent);
+            _outboxRepository.AddOutboxMessage(new OutboxMessage(regNumberUpdateEvent));
+            await _outboxRepository.SaveChangesAsync();
+            await session.SaveChangesAsync();
+            _logger.LogInformation("Updated Reg Number for Company with ID: {Id}", id);
+            return Ok(regNumberUpdateEvent);
+        }
         //public bool IsAllUppercase(string str)
         //{
         //    return str.All(char.IsUpper);
