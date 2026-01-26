@@ -8,12 +8,14 @@ namespace company.Tests.ApiTests;
 [Collection("integration")]
 public class IntegrationTest : IDisposable
 {
-    private readonly ApiClassFixture _fixture;
+    private readonly ApiClassFixture _fixture; 
 
     public IntegrationTest(ApiClassFixture fixture)
     {
-        _fixture = fixture;
+     _fixture = fixture;
+    
     }
+    
 
     public void Dispose()
     {
@@ -36,9 +38,10 @@ public class IntegrationTest : IDisposable
             Preliminarynotes: "Some preliminary notes",
             zip: 1234
         );
-        var result = await _fixture.DefaultHttpClient.PutAsJsonAsync("/Company/company", request);
-        var content = await result.Content.ReadFromJsonAsync<CompanyCreated>();
+          var result = await _fixture.DefaultHttpClient.PutAsJsonAsync("/Company/company", request);
+        
         Assert.True(result.IsSuccessStatusCode);
+        var content = await result.Content.ReadFromJsonAsync<CompanyCreated>();
     }
     [Fact]
     public async Task ShouldDeleteCreatedCompanyAndReturnIt()
@@ -124,7 +127,8 @@ public class IntegrationTest : IDisposable
         var contentOfPaymentInfo = await addPaymentInfoResult.Content.ReadFromJsonAsync<UpdateCompanyPaymentinformationRequest>();
         Assert.True(addPaymentInfoResult.IsSuccessStatusCode);
         Assert.True(PaymentINfo.IBAN == contentOfPaymentInfo.IBAN);
-    } 
+    }
+    [Fact]
     public async Task ShouldUpdatePaymentinformationofCreatedCompany()
     {
         var request = new CompanyCreatedRequest(
