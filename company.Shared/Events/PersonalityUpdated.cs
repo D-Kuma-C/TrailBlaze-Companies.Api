@@ -1,4 +1,4 @@
-﻿namespace company.Api.Controllers
+﻿namespace company.Shared.Events
 {
     public class PersonalityUpdated
     {
