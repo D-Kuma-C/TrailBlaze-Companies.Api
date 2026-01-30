@@ -67,8 +67,8 @@ public class IntegrationTest : IDisposable
             Name: "Test Company",
             CVR: "12345678"
             );
-        var result2 = await _fixture.DefaultHttpClient.PutAsJsonAsync("company/delete/{id}", companyid);
-        var content2 = await result.Content.ReadFromJsonAsync<CompanyDeleted>();
+        var result2 = await _fixture.DefaultHttpClient.DeleteAsync($"/Company/company/delete/{companyid}");
+        var content2 = await result2.Content.ReadFromJsonAsync<CompanyDeleted>();
         Assert.True(result2.IsSuccessStatusCode);
 
     }
@@ -92,7 +92,7 @@ public class IntegrationTest : IDisposable
         var content = await result.Content.ReadFromJsonAsync<CompanyCreated>();
         //first part of the test is to make a company whose id can be used to be gotten. 
         var companyid = content.Id;
-        var getresult = await _fixture.DefaultHttpClient.GetAsync($"/Company/company/{companyid}");
+        var getresult = await _fixture.DefaultHttpClient.GetAsync($"/Company/{companyid}");
     }
     [Fact]
     public async Task ShouldAddPaymentInformationToCreatedCompany()
@@ -123,10 +123,10 @@ public class IntegrationTest : IDisposable
              RegNumber: "0044",
              VatCode: "DK12345678"
             );
-        var addPaymentInfoResult = await _fixture.DefaultHttpClient.PutAsJsonAsync($"/Company/company/{companyId}/paymentinformation", PaymentINfo);
-        var contentOfPaymentInfo = await addPaymentInfoResult.Content.ReadFromJsonAsync<UpdateCompanyPaymentinformationRequest>();
+        var addPaymentInfoResult = await _fixture.DefaultHttpClient.PatchAsJsonAsync($"/Company/company/update/paymentinformation/{companyId}", PaymentINfo);
+        var contentOfPaymentInfo = await addPaymentInfoResult.Content.ReadFromJsonAsync<CompanyPaymentinformationUpdated>();
         Assert.True(addPaymentInfoResult.IsSuccessStatusCode);
-        Assert.True(PaymentINfo.IBAN == contentOfPaymentInfo.IBAN);
+        Assert.True(PaymentINfo.IBAN == contentOfPaymentInfo!.IBAN);
     }
     [Fact]
     public async Task ShouldUpdatePaymentinformationofCreatedCompany()
@@ -157,8 +157,8 @@ public class IntegrationTest : IDisposable
              RegNumber: "0044",
              VatCode: "DK12345678"
             );
-        var addPaymentInfoResult = await _fixture.DefaultHttpClient.PutAsJsonAsync($"/Company/company/{companyId}/paymentinformation", PaymentINfo);
-        var contentOfPaymentInfo = await addPaymentInfoResult.Content.ReadFromJsonAsync<UpdateCompanyPaymentinformationRequest>();
+        var addPaymentInfoResult = await _fixture.DefaultHttpClient.PatchAsJsonAsync($"/Company/company/update/paymentinformation/{companyId}", PaymentINfo);
+        var contentOfPaymentInfo = await addPaymentInfoResult.Content.ReadFromJsonAsync<CompanyPaymentinformationUpdated>();
 
         var PaymentINfo2 = new UpdateCompanyPaymentinformationRequest(
 
@@ -169,8 +169,8 @@ public class IntegrationTest : IDisposable
             RegNumber: "0",
             VatCode: "DK"
            );
-        var addPaymentInfoResult2 = await _fixture.DefaultHttpClient.PutAsJsonAsync($"/Company/company/{companyId}/paymentinformation", PaymentINfo2);
-        var contentOfPaymentInfo2 = await addPaymentInfoResult.Content.ReadFromJsonAsync<UpdateCompanyPaymentinformationRequest>();
-        Assert.True(PaymentINfo.IBAN != contentOfPaymentInfo2.IBAN);
+        var addPaymentInfoResult2 = await _fixture.DefaultHttpClient.PatchAsJsonAsync($"/Company/company/update/paymentinformation/{companyId}", PaymentINfo2);
+        var contentOfPaymentInfo2 = await addPaymentInfoResult2.Content.ReadFromJsonAsync<CompanyPaymentinformationUpdated>();
+        Assert.True(PaymentINfo.IBAN != contentOfPaymentInfo2!.IBAN);
     } 
 }
