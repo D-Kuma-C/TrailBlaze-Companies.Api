@@ -62,7 +62,7 @@ public class IntegrationTest : IDisposable
         var result = await _fixture.DefaultHttpClient.PutAsJsonAsync("/Company/company", request);
         var content = await result.Content.ReadFromJsonAsync<CompanyCreated>();
         //first part of the test is to make a company whose id can be used to be deleted. 
-        var companyid = content!.Id;//id of the created company. is saved here so it can potentially be used to check if the company is deleted. And to delete the company.
+        var companyid = content.Id;//id of the created company. is saved here so it can potentially be used to check if the company is deleted. And to delete the company.
         var deleteRequest = new DeleteCompanyRequest(
             Name: "Test Company",
             CVR: "12345678"
