@@ -89,10 +89,11 @@ public class IntegrationTest : IDisposable
         );
 
         var result = await _fixture.DefaultHttpClient.PutAsJsonAsync("/Company/company", request);
+
+        Assert.True(result.IsSuccessStatusCode);
         var content = await result.Content.ReadFromJsonAsync<CompanyCreated>();
-        //first part of the test is to make a company whose id can be used to be gotten. 
-        var companyid = content.Id;
-        var getresult = await _fixture.DefaultHttpClient.GetAsync($"/Company/{companyid}");
+        Assert.NotNull(content);
+        Assert.Equal("Test Company", content.Name);
     }
     [Fact]
     public async Task ShouldAddPaymentInformationToCreatedCompany()
