@@ -141,60 +141,8 @@ namespace company.Api.Controllers
             _logger.LogInformation("Updated Company with ID: {Id}", id);
             return Ok(companyGeneralInfoUpdateEvent);
         }
-        //Add payment information below seems unnecessary since Companies by default have the Iban and variables and so on empty. no need to add create them on company when they exist by default.
-        //[HttpPut("company/Add/paymentinformation{id}")]
-        //public async Task<IActionResult> AddCompanyPaymentinformation([FromRoute] Guid id, [FromBody] UpdateCompanyPaymentinformationRequest companyPaymentInformationProcessed)
-        //{
-        //    await using var session = _store.LightweightSession();
-        //    var company = await _querySession.LoadAsync<Company>(id);
-        //    if (company == null)
-        //    {
-        //        _logger.LogWarning("Company with ID: {Id} not found for adding payment information", id);
-        //        return NotFound();
-        //    }
-        //    var paymentInfoEvent = new CompanyPaymentInformationProcessed
-        //    {
-        //        IBAN = companyPaymentInformationProcessed.IBAN,
-        //        BIC = companyPaymentInformationProcessed.BIC,
-        //        EAN = companyPaymentInformationProcessed.EAN,
-        //        AccountNumber = companyPaymentInformationProcessed.AccountNumber,
-        //        RegNumber = companyPaymentInformationProcessed.RegNumber,
-        //        VatCode = companyPaymentInformationProcessed.VatCode
-        //    };
-        //    session.Events.Append(id, paymentInfoEvent);
-        //    _outboxRepository.AddOutboxMessage(new OutboxMessage(paymentInfoEvent));
-        //    await _outboxRepository.SaveChangesAsync();
-        //    await session.SaveChangesAsync();
-        //    _logger.LogInformation("Added Payment Information for Company with ID: {Id}", id);
-        //    return Ok(paymentInfoEvent);
-        //}
 
-        [HttpPut("company/Add/requirements/{id}")]
-        public async Task<IActionResult> AddCompanyRequirementsOfStudent([FromRoute] Guid id, [FromBody] RequirementsRequest requirementsCreated)
-        { 
-            
-            await using var session = _store.LightweightSession();
-            var company = await _querySession.LoadAsync<Company>(id);
-            if (company == null)
-            {
-                _logger.LogWarning("Company with ID: {Id} not found for adding requirements", id);
-                return NotFound();
-            }
-            var requirementsEvent = new RequirementsCreated
-            {
-                Skills = requirementsCreated.Skills,
-                Personality = requirementsCreated.Personality,
-                work_style = requirementsCreated.work_style
-            };
-            session.Events.Append(id, requirementsEvent);
-            _outboxRepository.AddOutboxMessage(new OutboxMessage(requirementsEvent));
-            await _outboxRepository.SaveChangesAsync();
-            await session.SaveChangesAsync();
-            _logger.LogInformation("Added Requirements of Student for Company with ID: {Id}", id);
-            return Ok(requirementsEvent);
-        }
-
-        [HttpPatch("company/update/paymentinformation/{id}")]
+        [HttpPut("company/update/paymentinformation/{id}")]
         public async Task<IActionResult> UpdateCompanyPaymentInformation([FromRoute] Guid id, [FromBody] UpdateCompanyPaymentinformationRequest paymentInfoUpdate)
         {
             await using var session = _store.LightweightSession();
@@ -224,7 +172,7 @@ namespace company.Api.Controllers
             return Ok(paymentInfoUpdateEvent);
         }
 
-        [HttpPatch("company/update/requirements/{id}")]
+        [HttpPut("company/update/requirements/{id}")]
         public async Task<IActionResult> UpdateCompanyRequirementsOfStudent([FromRoute] Guid id, [FromBody] RequirementsRequest requirementsUpdate)
         {
             var requirement = GetCompanyById(id);
@@ -293,7 +241,7 @@ namespace company.Api.Controllers
             _logger.LogInformation("Updated Parsed Skills for Company with ID: {Id}", id);
             return Ok(parsedSkillsUpdateEvent);
         }
-        [HttpPatch("company/update/personality{id}")]
+       /*  [HttpPatch("company/update/personality{id}")]
         public async Task<IActionResult> UpdateCompanyPersonality([FromRoute] Guid id, [FromBody] personalityUpdateRequest personalityUpdate)
         {
             await using var session = _store.LightweightSession();
@@ -439,7 +387,7 @@ namespace company.Api.Controllers
             await session.SaveChangesAsync();
             _logger.LogInformation("Updated Reg Number for Company with ID: {Id}", id);
             return Ok(regNumberUpdateEvent);
-        }
+        } */
        
     }
 }
