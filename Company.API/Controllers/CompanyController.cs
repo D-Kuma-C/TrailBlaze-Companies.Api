@@ -213,32 +213,7 @@ namespace company.Api.Controllers
                 RegNumber = paymentInfoUpdate.RegNumber,
                 VatCode = paymentInfoUpdate.VatCode
             };
-            //if (!paymentInfoUpdate.EAN.All(char.IsDigit))
-            //{
-            //    _logger.LogWarning("Invalid EAN format for Company with ID: {Id}", id);
-            //    return BadRequest("EAN must contain only numeric characters.");
-            //}
-            //    if (paymentInfoUpdate.EAN.Length < 8 || paymentInfoUpdate.EAN.Length > 13)
-            //{
-            //    _logger.LogWarning("Invalid EAN length for Company with ID: {Id}", id);
-            //    return BadRequest("EAN must be between 8 and 13 characters long.");
-
-            //} 
-            //    if (!paymentInfoUpdate.BIC.All(char.IsLetter))
-            //{
-            //    _logger.LogWarning("Invalid BIC format for Company with ID: {Id}", id);
-            //    return BadRequest("BIC must contain only alphabetic characters.");
-            //}
-            //if (!paymentInfoUpdate.BIC.All(char.IsUpper))
-            //{
-            //    _logger.LogWarning("Invalid BIC format for Company with ID: {Id}", id);
-            //    return BadRequest("BIC must contain only Uppercase alphabetic characters.");
-            //}
-            //if (paymentInfoUpdate.BIC.Length <8 || paymentInfoUpdate.BIC.Length >11)
-            //{
-            //    _logger.LogWarning("Invalid BIC length for Company with ID: {Id}", id);
-            //    return BadRequest("BIC must be between 8 and 11 characters long.");
-            //}
+           
 
 
             session.Events.Append(id, paymentInfoUpdateEvent);
@@ -465,9 +440,6 @@ namespace company.Api.Controllers
             _logger.LogInformation("Updated Reg Number for Company with ID: {Id}", id);
             return Ok(regNumberUpdateEvent);
         }
-        //public bool IsAllUppercase(string str)
-        //{
-        //    return str.All(char.IsUpper);
-        //}
+       
     }
 }
