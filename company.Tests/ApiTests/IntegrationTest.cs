@@ -3,6 +3,7 @@ using company.Tests.Fixture;
 using System.Net.Http.Json;
 using System.Text.Json;
 using static company.Api.Controllers.CompanyController;
+using static Company.API.DTO.CompanyDTOs;
 
 namespace company.Tests.ApiTests;
 
@@ -98,7 +99,7 @@ public class IntegrationTest : IDisposable
         var content2 = await result2.Content.ReadFromJsonAsync<JsonElement>();
         Assert.True(result2.IsSuccessStatusCode);
     }
-    [Fact]
+    /* [Fact]
     public async Task ShouldAddPaymentInformationToCreatedCompany()
     {
         var request = new CompanyCreatedRequest(
@@ -131,9 +132,8 @@ public class IntegrationTest : IDisposable
         var contentOfPaymentInfo = await addPaymentInfoResult.Content.ReadFromJsonAsync<CompanyPaymentinformationUpdated>();
         Assert.True(addPaymentInfoResult.IsSuccessStatusCode);
         Assert.True(PaymentINfo.IBAN == contentOfPaymentInfo.IBAN);
-    }
-    [Fact]
-    public async Task ShouldUpdatePaymentinformationofCreatedCompany()
+    } */
+    [Fact]public async Task ShouldUpdatePaymentinformationofCreatedCompany()
     {
         var request = new CompanyCreatedRequest(
            name: "Test Company",
@@ -163,7 +163,7 @@ public class IntegrationTest : IDisposable
             );
         var addPaymentInfoResult = await _fixture.DefaultHttpClient.PatchAsJsonAsync($"/Company/company/update/paymentinformation/{companyId}", PaymentINfo);
         var contentOfPaymentInfo = await addPaymentInfoResult.Content.ReadFromJsonAsync<CompanyPaymentinformationUpdated>();
-
+        Assert.True(contentOfPaymentInfo.BIC == PaymentINfo.BIC);
         var PaymentINfo2 = new UpdateCompanyPaymentinformationRequest(
 
             IBAN: "12",

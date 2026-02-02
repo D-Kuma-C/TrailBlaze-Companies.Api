@@ -2,8 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using company.Infrastructure;
 using company.Shared.Events;
+using company.Shared.Models;
 using Company.API.DTO;
+using Marten;
+using static Company.API.DTO.CompanyDTOs;
 
 namespace Company.API.Services
 {
@@ -16,8 +20,143 @@ namespace Company.API.Services
         Task<CompanyPaymentinformationUpdated>UpdateCompanyPaymentInformation(Guid id, CompanyDTOs.UpdateCompanyPaymentinformationRequest updateCompanyPaymentinformationRequest); 
         Task<RequirementsUpdated> UpdateCompanyRequirements(Guid id,CompanyDTOs.UpdateRequirementsRequest updateRequirementsRequest);
     }
-    public class CompanyService
+    public class CompanyService : ICompanyServiceInterface
     {
-        
+        private readonly IDocumentStore _store;
+        private readonly IQuerySession _querySession;
+    private readonly IOutboxRepository _outboxRepository;
+        public async Task<CompanyCreated> CreateCompanyAsync(CompanyCreatedRequest companyCreatedRequest)
+        {
+            var company = new CompanyCreated()
+            {
+                Name = companyCreatedRequest.name,
+                CVR = companyCreatedRequest.CVR,
+                Status = companyCreatedRequest.Status,
+                contact_name = companyCreatedRequest.contact_name,
+                contact_email = companyCreatedRequest.contract_email,
+                contact_phone = companyCreatedRequest.contract_phone,
+                Street = companyCreatedRequest.street,
+                City = companyCreatedRequest.city,
+                Zip = companyCreatedRequest.zip,
+                PreliminaryNotes = companyCreatedRequest.Preliminarynotes,
+                Id = Guid.CreateVersion7()
+            };
+
+           
+            await using var session = _store.LightweightSession();
+            session.Events.StartStream(company.Id, company);
+
+            _outboxRepository.AddOutboxMessage(new OutboxMessage(company));
+            await _outboxRepository.SaveChangesAsync();
+
+            await session.SaveChangesAsync();
+            return company;
+        }
+
+        public async Task<Company> DeleteCompany(Guid id)
+        {
+            await using var session = _store.LightweightSession();
+            var company = await _querySession.LoadAsync<Company>(id);
+            if (company == null)
+            {
+                throw new KeyNotFoundException($"Company with ID: {id} not found for deletion");
+            }
+            var companyDeletedEvent = new CompanyDeleted
+            {
+                Id = id,
+                Name = company.Name,
+                CVR = company.CVR
+            };
+            session.Events.ArchiveStream(id);
+            session.HardDelete(company);
+
+            await session.SaveChangesAsync(); 
+            return company;
+        }
+
+        public async Task<Company> GetCompany(Guid id)
+        {
+            return await _querySession.LoadAsync<Company>(id);
+            
+        }
+
+        public async Task<CompanyGeneralInformationUpdate> UpdateCompanyGeneralInformationAsync(Guid id, CompanyDTOs.CompanyGeneralInformationUpdateRequest companyGeneralInformationUpdateRequest)
+        {
+             await using var session = _store.LightweightSession();
+            var company = await _querySession.LoadAsync<Company>(id);
+            if (company == null)
+            {
+               throw new KeyNotFoundException($"Company with ID: {id} not found for update");
+                
+            }
+            var companyGeneralInfoUpdateEvent = new CompanyGeneralInformationUpdate
+            {
+
+                Name = companyGeneralInformationUpdateRequest.Name,
+                CVR = companyGeneralInformationUpdateRequest.CVR,
+                Status = companyGeneralInformationUpdateRequest.Status,
+                contact_name = companyGeneralInformationUpdateRequest.contact_name,
+                contact_email = companyGeneralInformationUpdateRequest.contact_email,
+                contact_phone = companyGeneralInformationUpdateRequest.contact_phone,
+                Street = companyGeneralInformationUpdateRequest.Street,
+                City = companyGeneralInformationUpdateRequest.City,
+                Zip = companyGeneralInformationUpdateRequest.Zip,
+                PreliminaryNotes = companyGeneralInformationUpdateRequest.PreliminaryNotes
+            };
+            session.Events.Append(id, companyGeneralInfoUpdateEvent);
+            _outboxRepository.AddOutboxMessage(new OutboxMessage(companyGeneralInfoUpdateEvent));
+            await _outboxRepository.SaveChangesAsync();
+            await session.SaveChangesAsync(); 
+            return company;
+            }
+
+        public async Task<CompanyPaymentinformationUpdated> UpdateCompanyPaymentInformation(Guid id, CompanyDTOs.UpdateCompanyPaymentinformationRequest updateCompanyPaymentinformationRequest)
+        {
+             await using var session = _store.LightweightSession();
+            var company = await _querySession.LoadAsync<Company>(id);
+            if (company == null)
+            {
+                throw new KeyNotFoundException($"Company with ID: {id} not found for payment information update");
+                
+            }
+            var paymentInfoUpdateEvent = new CompanyPaymentinformationUpdated
+            {
+                IBAN = updateCompanyPaymentinformationRequest.IBAN,
+                BIC = updateCompanyPaymentinformationRequest.BIC,
+                EAN = updateCompanyPaymentinformationRequest.EAN,
+                AccountNumber = updateCompanyPaymentinformationRequest.AccountNumber,
+                RegNumber = updateCompanyPaymentinformationRequest.RegNumber,
+                VatCode = updateCompanyPaymentinformationRequest.VatCode
+            };
+           
+
+
+            session.Events.Append(id, paymentInfoUpdateEvent);
+            _outboxRepository.AddOutboxMessage(new OutboxMessage(paymentInfoUpdateEvent));
+            await _outboxRepository.SaveChangesAsync();
+            await session.SaveChangesAsync(); 
+            return company;
+        }
+
+        public async Task<RequirementsUpdated> UpdateCompanyRequirements(Guid id, CompanyDTOs.UpdateRequirementsRequest updateRequirementsRequest)
+        {
+             await using var session = _store.LightweightSession();
+            var company = await _querySession.LoadAsync<Company>(id);
+            if (company == null)
+            {
+                 throw new KeyNotFoundException($"Company with ID: {id} not found for requirements update");
+            }
+            var requirementsUpdateEvent = new RequirementsUpdated
+            {
+                Skills = updateRequirementsRequest.Skills,
+                Personality = updateRequirementsRequest.Personality,
+                work_style = updateRequirementsRequest.work_style
+            };
+            session.Events.Append(id, requirementsUpdateEvent);
+            _outboxRepository.AddOutboxMessage(new OutboxMessage(requirementsUpdateEvent));
+            await _outboxRepository.SaveChangesAsync();
+            await session.SaveChangesAsync(); 
+            return company;
+        }
     }
 }

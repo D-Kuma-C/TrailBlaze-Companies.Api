@@ -1,8 +1,10 @@
 ﻿using company.Infrastructure;
 using company.Shared.Events;
 using company.Shared.Models;
+using Company.API.Services;
 using Marten;
 using Microsoft.AspNetCore.Mvc;
+using static Company.API.DTO.CompanyDTOs;
 
 namespace company.Api.Controllers
 {
@@ -13,131 +15,42 @@ namespace company.Api.Controllers
         private readonly ILogger<CompanyController> _logger;
         private readonly IDocumentStore _store;
         private readonly IQuerySession _querySession;
-        private readonly IOutboxRepository _outboxRepository;
+        private readonly IOutboxRepository _outboxRepository; 
+        private readonly ICompanyServiceInterface _companyService;
 
-        public CompanyController(ILogger<CompanyController> logger, IDocumentStore store, IQuerySession querySession, IOutboxRepository outboxRepository)
+        public CompanyController(ILogger<CompanyController> logger, IDocumentStore store, IQuerySession querySession, IOutboxRepository outboxRepository, ICompanyServiceInterface companyServiceInterface)
         {
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _store = store ?? throw new ArgumentNullException(nameof(store));
             _querySession = querySession ?? throw new ArgumentNullException(nameof(querySession));
             _outboxRepository = outboxRepository ?? throw new ArgumentNullException(nameof(outboxRepository));
+            _companyService = companyServiceInterface ?? throw new ArgumentException(nameof(companyServiceInterface));
         }
 
-        public record CompanyCreatedRequest(string name, string CVR, CompanyCreated.CompanyStatus Status, string contact_name, string contract_email, string contract_phone, string street, string city, ushort zip, string Preliminarynotes);
-        public record CompanyGeneralInformationUpdateRequest(
-            string Name,
-            string CVR,
-            CompanyCreated.CompanyStatus Status,
-            string contact_name,
-            string contact_email,
-            string contact_phone,
-            string Street,
-            string City,
-            ushort Zip,
-            string PreliminaryNotes);
-        public record DeleteCompanyRequest(
-         string Name,
-         string CVR
-            );
-        public record UpdateCompanyPaymentinformationRequest(
-         string IBAN,
-         string BIC,
-         string EAN,
-         string AccountNumber,
-         string RegNumber,
-         string VatCode
-            ); 
-        public record RequirementsRequest(
-          List<StudentSkills> Skills,
-         string Personality,
-         string work_style
-            ); 
-        public record SkillsUpdatedRequest(
-          List<StudentSkills> Skills
-            ); 
-        public record personalityUpdateRequest(
-            string Personality
-            ); 
-        public record WorkStyleUpdateRequest(
-            string WorkStyle
-            ); 
-        public record UpdateIBANRequest(
-         string IBAN
-            ); 
-        public record UpdateBICRequest(
-         string BIC
-            ); 
-        public record UpdateEANRequest(
-          string EAN  ); 
-        public record UpdateAccountNumberRequest(
-           string accountNumber );
-        public record UpdateRegNumberRequest(
-            string regNumber);
+       
         [HttpPut("company")]
         public async Task<IActionResult> CreateCompany([FromBody] CompanyCreatedRequest companyCreatedRequest)
         {
-            var company = new CompanyCreated()
-            {
-                Name = companyCreatedRequest.name,
-                CVR = companyCreatedRequest.CVR,
-                Status = companyCreatedRequest.Status,
-                contact_name = companyCreatedRequest.contact_name,
-                contact_email = companyCreatedRequest.contract_email,
-                contact_phone = companyCreatedRequest.contract_phone,
-                Street = companyCreatedRequest.street,
-                City = companyCreatedRequest.city,
-                Zip = companyCreatedRequest.zip,
-                PreliminaryNotes = companyCreatedRequest.Preliminarynotes,
-                Id = Guid.CreateVersion7()
-            };
+            var company = await _companyService.CreateCompanyAsync(companyCreatedRequest);   
 
             _logger.LogInformation("Creating company with ID: {Id}, Name: {Name}", company.Id, company.Name);
 
-            await using var session = _store.LightweightSession();
-            session.Events.StartStream(company.Id, company);
-
-            _outboxRepository.AddOutboxMessage(new OutboxMessage(company));
-            await _outboxRepository.SaveChangesAsync();
-
-            await session.SaveChangesAsync();
+            
             return Ok(company);
         }
 
         [HttpGet("company/Get/{id}")]
         public async Task<IActionResult> GetCompanyById([FromRoute] Guid id)
         {
-            var companyObject = await _querySession.LoadAsync<Company>(id);
+            
+            var company = await _companyService.GetCompany(id);
             _logger.LogInformation("Fetching Company with ID: {Id}", id);
-            return Ok(companyObject);
+            return Ok(company);
         }
         [HttpPut("company/update/{id}")]
         public async Task<IActionResult> UpdateCompanyGeneralInformation([FromRoute] Guid id, [FromBody] CompanyGeneralInformationUpdateRequest companyUpdate)
         {
-            await using var session = _store.LightweightSession();
-            var company = await _querySession.LoadAsync<Company>(id);
-            if (company == null)
-            {
-                _logger.LogWarning("Company with ID: {Id} not found for update", id);
-                return NotFound();
-            }
-            var companyGeneralInfoUpdateEvent = new CompanyGeneralInformationUpdate
-            {
-
-                Name = companyUpdate.Name,
-                CVR = companyUpdate.CVR,
-                Status = companyUpdate.Status,
-                contact_name = companyUpdate.contact_name,
-                contact_email = companyUpdate.contact_email,
-                contact_phone = companyUpdate.contact_phone,
-                Street = companyUpdate.Street,
-                City = companyUpdate.City,
-                Zip = companyUpdate.Zip,
-                PreliminaryNotes = companyUpdate.PreliminaryNotes
-            };
-            session.Events.Append(id, companyGeneralInfoUpdateEvent);
-            _outboxRepository.AddOutboxMessage(new OutboxMessage(companyGeneralInfoUpdateEvent));
-            await _outboxRepository.SaveChangesAsync();
-            await session.SaveChangesAsync();
+           var companyGeneralInfoUpdateEvent = await _companyService.UpdateCompanyGeneralInformationAsync(id,companyUpdate);
             _logger.LogInformation("Updated Company with ID: {Id}", id);
             return Ok(companyGeneralInfoUpdateEvent);
         }
@@ -145,79 +58,27 @@ namespace company.Api.Controllers
         [HttpPut("company/update/paymentinformation/{id}")]
         public async Task<IActionResult> UpdateCompanyPaymentInformation([FromRoute] Guid id, [FromBody] UpdateCompanyPaymentinformationRequest paymentInfoUpdate)
         {
-            await using var session = _store.LightweightSession();
-            var company = await _querySession.LoadAsync<Company>(id);
-            if (company == null)
-            {
-                _logger.LogWarning("Company with ID: {Id} not found for payment information update", id);
-                return NotFound();
-            }
-            var paymentInfoUpdateEvent = new CompanyPaymentinformationUpdated
-            {
-                IBAN = paymentInfoUpdate.IBAN,
-                BIC = paymentInfoUpdate.BIC,
-                EAN = paymentInfoUpdate.EAN,
-                AccountNumber = paymentInfoUpdate.AccountNumber,
-                RegNumber = paymentInfoUpdate.RegNumber,
-                VatCode = paymentInfoUpdate.VatCode
-            };
-           
-
-
-            session.Events.Append(id, paymentInfoUpdateEvent);
-            _outboxRepository.AddOutboxMessage(new OutboxMessage(paymentInfoUpdateEvent));
-            await _outboxRepository.SaveChangesAsync();
-            await session.SaveChangesAsync();
+            var paymentInfoUpdateEvent = await _companyService.UpdateCompanyPaymentInformation(id,paymentInfoUpdate);
             _logger.LogInformation("Updated Payment Information for Company with ID: {Id}", id);
             return Ok(paymentInfoUpdateEvent);
         }
 
         [HttpPut("company/update/requirements/{id}")]
-        public async Task<IActionResult> UpdateCompanyRequirementsOfStudent([FromRoute] Guid id, [FromBody] RequirementsRequest requirementsUpdate)
+        public async Task<IActionResult> UpdateCompanyRequirementsOfStudent([FromRoute] Guid id, [FromBody] UpdateRequirementsRequest requirementsUpdate)
         {
             var requirement = GetCompanyById(id);
             
-            await using var session = _store.LightweightSession();
-            var company = await _querySession.LoadAsync<Company>(id);
-            if (company == null)
-            {
-                _logger.LogWarning("Company with ID: {Id} not found for requirements update", id);
-                return NotFound();
-            }
-            var requirementsUpdateEvent = new RequirementsUpdated
-            {
-                Skills = requirementsUpdate.Skills,
-                Personality = requirementsUpdate.Personality,
-                work_style = requirementsUpdate.work_style
-            };
-            session.Events.Append(id, requirementsUpdateEvent);
-            _outboxRepository.AddOutboxMessage(new OutboxMessage(requirementsUpdateEvent));
-            await _outboxRepository.SaveChangesAsync();
-            await session.SaveChangesAsync();
+           var requirementsUpdateEvent = await _companyService.UpdateCompanyRequirements(id,requirementsUpdate);
             _logger.LogInformation("Updated Requirements of Student for Company with ID: {Id}", id);
             return Ok(requirementsUpdateEvent);
         }
         [HttpDelete("company/delete/{id}")]
         public async Task<IActionResult> DeleteCompany([FromRoute] Guid id)
         {
-            await using var session = _store.LightweightSession();
-            var company = await _querySession.LoadAsync<Company>(id);
-            if (company == null)
-            {
-                _logger.LogWarning("Company with ID: {Id} not found for deletion", id);
-                return NotFound();
-            }
-            var companyDeletedEvent = new CompanyDeleted
-            {
-                Id = id,
-                Name = company.Name,
-                CVR = company.CVR
-            };
-            session.Events.ArchiveStream(id);
-            session.HardDelete(company);
-
-            await session.SaveChangesAsync();
-            _logger.LogInformation("Deleted Company with ID: {Id},{Name},{CVR}", id, company.Name, company.CVR);
+            var companyDeletedEvent = _companyService.DeleteCompany(id);
+            
+           // _logger.LogInformation("Deleted Company with ID: {Id},{Name},{CVR}", id, company.Name, company.CVR);
+           _logger.LogInformation("Deleted Company with ID: {Id}", id);
             return Ok(companyDeletedEvent);
         }
         [HttpPatch("company/update/skills{id}")]
