@@ -9,6 +9,7 @@ using JasperFx.Events.Projections;
 using Marten;
 using Serilog;
 
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -35,7 +36,7 @@ builder.Services.AddConsumer(options =>
     options.WithBootstrapServers($"host.docker.internal:9093");
     options.WithConfiguration("security.protocol", "PLAINTEXT");
 
-    options.WithUnconfiguredMessageHandlingStrategy<UseNoOpHandler>();
+    //options.WithUnconfiguredMessageHandlingStrategy<UseNoOpHandler>();
 
     options.RegisterMessageHandler<StudentCompanyConnected, EmployeeHandler>("employee-dev", "student_company_connected");
 });
