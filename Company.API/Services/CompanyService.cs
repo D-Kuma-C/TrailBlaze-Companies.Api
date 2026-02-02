@@ -23,7 +23,8 @@ namespace Company.API.Services
     public class CompanyService : ICompanyServiceInterface
     {
         private readonly IDocumentStore _store;
-        private readonly IQuerySession _querySession;
+        private readonly IQuerySession _querySession; 
+        private readonly ICompanyValidationService _companyValidationService;
     private readonly IOutboxRepository _outboxRepository;
         public async Task<CompanyCreated> CreateCompanyAsync(CompanyCreatedRequest companyCreatedRequest)
         {
