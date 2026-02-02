@@ -41,23 +41,5 @@ namespace Company.API.DTO
         public record SkillsUpdatedRequest(
           List<StudentSkills> Skills
             ); 
-        public record personalityUpdateRequest(
-            string Personality
-            ); 
-        public record WorkStyleUpdateRequest(
-            string WorkStyle
-            ); 
-        public record UpdateIBANRequest(
-         string IBAN
-            ); 
-        public record UpdateBICRequest(
-         string BIC
-            ); 
-        public record UpdateEANRequest(
-          string EAN  ); 
-        public record UpdateAccountNumberRequest(
-           string accountNumber );
-        public record UpdateRegNumberRequest(
-            string regNumber);
     }
 }
