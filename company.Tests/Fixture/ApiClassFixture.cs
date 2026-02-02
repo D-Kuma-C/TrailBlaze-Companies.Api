@@ -1,5 +1,7 @@
-﻿using Marten;
+﻿using company.Infrastructure;
+using Marten;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace company.Tests.Fixture
@@ -49,6 +51,10 @@ namespace company.Tests.Fixture
             Scope = WebApplicationFactory.Services.CreateScope();
             Store = Scope.ServiceProvider.GetRequiredService<IDocumentStore>();
             QuerySession = Scope.ServiceProvider.GetRequiredService<IQuerySession>();
+
+            // Apply EF Core migrations to create the outbox table
+            var dbContext = Scope.ServiceProvider.GetRequiredService<CompanyDbContext>();
+            dbContext.Database.Migrate();
         }
 
         public void Dispose()
