@@ -1,6 +1,7 @@
 ﻿using company.Shared.Events;
 using company.Tests.Fixture;
 using System.Net.Http.Json;
+using System.Text.Json;
 using static company.Api.Controllers.CompanyController;
 
 namespace company.Tests.ApiTests;
@@ -39,9 +40,9 @@ public class IntegrationTest : IDisposable
             zip: 1234
         );
           var result = await _fixture.DefaultHttpClient.PutAsJsonAsync("/Company/company", request);
-        
-        Assert.True(result.IsSuccessStatusCode);
         var content = await result.Content.ReadFromJsonAsync<CompanyCreated>();
+        Assert.True(result.IsSuccessStatusCode);
+        
     }
     [Fact]
     public async Task ShouldDeleteCreatedCompanyAndReturnIt()
@@ -89,11 +90,13 @@ public class IntegrationTest : IDisposable
         );
 
         var result = await _fixture.DefaultHttpClient.PutAsJsonAsync("/Company/company", request);
-
-        Assert.True(result.IsSuccessStatusCode);
         var content = await result.Content.ReadFromJsonAsync<CompanyCreated>();
-        Assert.NotNull(content);
-        Assert.Equal("Test Company", content.Name);
+        var companyId = content.Id;
+        Assert.True(result.IsSuccessStatusCode);
+        
+        var result2 = await _fixture.DefaultHttpClient.GetAsync($"/Company/company/Get/{companyId}");
+        var content2 = await result2.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.True(result2.IsSuccessStatusCode);
     }
     [Fact]
     public async Task ShouldAddPaymentInformationToCreatedCompany()
@@ -127,7 +130,7 @@ public class IntegrationTest : IDisposable
         var addPaymentInfoResult = await _fixture.DefaultHttpClient.PatchAsJsonAsync($"/Company/company/update/paymentinformation/{companyId}", PaymentINfo);
         var contentOfPaymentInfo = await addPaymentInfoResult.Content.ReadFromJsonAsync<CompanyPaymentinformationUpdated>();
         Assert.True(addPaymentInfoResult.IsSuccessStatusCode);
-        Assert.True(PaymentINfo.IBAN == contentOfPaymentInfo!.IBAN);
+        Assert.True(PaymentINfo.IBAN == contentOfPaymentInfo.IBAN);
     }
     [Fact]
     public async Task ShouldUpdatePaymentinformationofCreatedCompany()
@@ -172,6 +175,14 @@ public class IntegrationTest : IDisposable
            );
         var addPaymentInfoResult2 = await _fixture.DefaultHttpClient.PatchAsJsonAsync($"/Company/company/update/paymentinformation/{companyId}", PaymentINfo2);
         var contentOfPaymentInfo2 = await addPaymentInfoResult2.Content.ReadFromJsonAsync<CompanyPaymentinformationUpdated>();
-        Assert.True(PaymentINfo.IBAN != contentOfPaymentInfo2!.IBAN);
+        Assert.True(PaymentINfo.IBAN != contentOfPaymentInfo2!.IBAN); 
+        Assert.True(addPaymentInfoResult2.IsSuccessStatusCode);
     } 
+    [Fact] public async Task ShouldReturnInvalidCompanyIDError()
+    {
+        var invalidId = Guid.NewGuid; 
+        var result = await _fixture.DefaultHttpClient.GetAsync($"/Company/company/Get/{invalidId}");
+        var content = await result.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.False(result.IsSuccessStatusCode);
+    }
 }

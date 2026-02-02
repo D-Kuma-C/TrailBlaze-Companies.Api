@@ -103,7 +103,7 @@ namespace company.Api.Controllers
             return Ok(company);
         }
 
-        [HttpGet("{id}")]
+        [HttpGet("company/Get/{id}")]
         public async Task<IActionResult> GetCompanyById([FromRoute] Guid id)
         {
             var companyObject = await _querySession.LoadAsync<Company>(id);
