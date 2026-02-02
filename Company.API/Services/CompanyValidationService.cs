@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace company.Infrastructure
+namespace Company.API.Services
 {
-    public class CompanyValidationRepository
-    { 
-        public string ValidateEAN(string EANToValidate)
+    public class CompanyValidationService
+    {
+         public string ValidateEAN(string EANToValidate)
         {
             if (!EANToValidate.All(char.IsDigit))
             {
