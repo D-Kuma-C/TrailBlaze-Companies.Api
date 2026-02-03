@@ -36,7 +36,7 @@ internal class Program
         //options.WithEnvironmentStyle("COMPANY_KAFKA");
         options.WithConfiguration("enable.auto.commit", "false");
         options.WithGroupId("company-subscriber");
-        options.WithBootstrapServers($"localhost:9093");
+        options.WithBootstrapServers($"host.docker.internal:9093");
         //options.WithConfiguration("security.protocol", "PLAINTEXT");
         options.WithConfiguration("sasl.mechanisms", "PLAIN");
         options.WithConfiguration("broker.version.fallback", "0.10.0.0");

@@ -10,5 +10,10 @@ namespace company.Api.Projection
          {
             company.Apply(companyCreated);
          }
+
+        public void Apply(StudentCompanyConnected studentCompanyConnected, Company company)
+        {
+            company.Apply(studentCompanyConnected);
+        }
     }
 }
