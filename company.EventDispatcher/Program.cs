@@ -8,8 +8,8 @@ using Dafda.Configuration;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 
-var builder = WebApplication.CreateBuilder(args);
-
+//var builder = WebApplication.CreateBuilder(args);
+var builder = Host.CreateApplicationBuilder(args); 
 // Add services to the container.
 
 
