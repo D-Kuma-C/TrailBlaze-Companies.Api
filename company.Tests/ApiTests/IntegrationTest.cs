@@ -3,7 +3,8 @@ using company.Tests.Fixture;
 using System.Net.Http.Json;
 using System.Text.Json;
 using static company.Api.Controllers.CompanyController;
-using static Company.API.DTO.CompanyDTOs;
+using static company.API.DTO.CompanyDTOs;
+
 
 namespace company.Tests.ApiTests;
 
@@ -99,41 +100,9 @@ public class IntegrationTest : IDisposable
         var content2 = await result2.Content.ReadFromJsonAsync<JsonElement>();
         Assert.True(result2.IsSuccessStatusCode);
     }
-    /* [Fact]
-    public async Task ShouldAddPaymentInformationToCreatedCompany()
-    {
-        var request = new CompanyCreatedRequest(
-           name: "Test Company",
-           CVR: "12345678",
-           Status: CompanyCreated.CompanyStatus.Interesseret,
-           contact_name: "John Doe",
-           contract_email: "company@gmail.com",
-           contract_phone: "12345678",
-           street: "Test Street 1",
-           city: "Test City",
-           Preliminarynotes: "Some preliminary notes",
-           zip: 1234
-       );
-
-        var result = await _fixture.DefaultHttpClient.PutAsJsonAsync("/Company/company", request);
-        var content = await result.Content.ReadFromJsonAsync<CompanyCreated>();
-        //first part of the test is to make a company whose id can be used to add the paymentinformation to a Company. 
-        var companyId = content.Id;
-        var PaymentINfo = new UpdateCompanyPaymentinformationRequest(
-
-             IBAN: "DK5000400440116243",
-             BIC: "NDEADKKK",
-             EAN: "5798000551234",
-             AccountNumber: "16243",
-             RegNumber: "0044",
-             VatCode: "DK12345678"
-            );
-        var addPaymentInfoResult = await _fixture.DefaultHttpClient.PatchAsJsonAsync($"/Company/company/update/paymentinformation/{companyId}", PaymentINfo);
-        var contentOfPaymentInfo = await addPaymentInfoResult.Content.ReadFromJsonAsync<CompanyPaymentinformationUpdated>();
-        Assert.True(addPaymentInfoResult.IsSuccessStatusCode);
-        Assert.True(PaymentINfo.IBAN == contentOfPaymentInfo.IBAN);
-    } */
-    [Fact]public async Task ShouldUpdatePaymentinformationofCreatedCompany()
+    
+    [Fact]
+    public async Task ShouldUpdatePaymentinformationofCreatedCompany()
     {
         var request = new CompanyCreatedRequest(
            name: "Test Company",
