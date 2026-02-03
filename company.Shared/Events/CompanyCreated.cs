@@ -11,7 +11,8 @@ public class CompanyCreated
     public string contact_phone { get; set; } = string.Empty;
     public string Street { get; set; } = string.Empty;
     public string City { get; set; } = string.Empty;
-    public ushort Zip { get; set; } // postnummer
+    public ushort Zip { get; set; } // postnummer  
+    public string PreliminaryNotes { get; set; } = string.Empty; // notes associated with the company registration
 
 
 
