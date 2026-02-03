@@ -10,40 +10,52 @@ using Marten;
 using Serilog;
 
 
-var builder = WebApplication.CreateBuilder(args);
-
-// Add services to the container.
-
-
-builder.Services.BootstrapApplication(Settings.companySubscriberName);
-builder.Host.UseSerilog();
-
-builder.Services.AddSingleton<NoOpHandler>();
-builder.Services.AddMarten(options =>
+internal class Program
 {
-    options.AutoCreateSchemaObjects = JasperFx.AutoCreate.All;
-    options.Connection(builder.Configuration.GetConnectionString("Marten")!);
-    options.UseSystemTextJsonForSerialization();
-    options.Projections.Add<CompanyProjection>(ProjectionLifecycle.Inline);
-
-});
-
-builder.Services.AddConsumer(options =>
+    private static async Task Main(string[] args)
+    {
+        var builder = Host.CreateDefaultBuilder([]).ConfigureServices((hostBuilderContext, services) =>
 {
-    options.WithConfiguration("auto.offset.reset", "latest");
-    options.WithConfiguration("enable.auto.commit", "false");
-    options.WithGroupId("company-subscriber");
-    options.WithBootstrapServers($"host.docker.internal:9093");
-    options.WithConfiguration("security.protocol", "PLAINTEXT");
+    services.BootstrapApplication(Settings.companySubscriberName);
 
-    //options.WithUnconfiguredMessageHandlingStrategy<UseNoOpHandler>();
+    services.AddSingleton<NoOpHandler>();
+    services.AddMarten(options =>
+    {
+        options.AutoCreateSchemaObjects = JasperFx.AutoCreate.All;
+        options.Connection(hostBuilderContext.Configuration.GetConnectionString("Marten")!);
+        options.UseSystemTextJsonForSerialization();
+        options.Projections.Add<CompanyProjection>(ProjectionLifecycle.Inline);
 
-    options.RegisterMessageHandler<StudentCompanyConnected, EmployeeHandler>("employee-dev", "student_company_connected");
-});
+    });
 
-var app = builder.Build();
+    services.AddConsumer(options =>
+    {
+        options.WithConfiguration("auto.offset.reset", "earliest");
+        //options.ReadFromBeginningOfTopics();
+        //options.WithConfigurationSource(hostBuilderContext.Configuration);
+        //options.WithEnvironmentStyle("COMPANY_KAFKA");
+        options.WithConfiguration("enable.auto.commit", "false");
+        options.WithGroupId("company-subscriber");
+        options.WithBootstrapServers($"localhost:9093");
+        //options.WithConfiguration("security.protocol", "PLAINTEXT");
+        options.WithConfiguration("sasl.mechanisms", "PLAIN");
+        options.WithConfiguration("broker.version.fallback", "0.10.0.0");
+        options.WithConfiguration("api.version.fallback.ms", "0");
+        options.WithConfiguration("sasl.username", "123");
+        options.WithConfiguration("sasl.password", "123");
 
-// Configure the HTTP request pipeline.
+        options.WithUnconfiguredMessageHandlingStrategy<UseNoOpHandler>();
+
+        options.RegisterMessageHandler<StudentCompanyConnected, EmployeeHandler>("employee-dev", "student_company_connected");
+    });
+}).UseSerilog();
 
 
-app.Run();
+        var app = builder.Build();
+
+        // Configure the HTTP request pipeline.
+
+
+        await app.RunAsync();
+    }
+}
