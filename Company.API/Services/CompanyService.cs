@@ -9,6 +9,7 @@ using company.API.DTO;
 using Marten;
 using static company.API.DTO.CompanyDTOs;
 using company.API.Services;
+using JasperFx.Core;
 
 namespace company.API.Services
 {
@@ -33,7 +34,8 @@ namespace company.API.Services
         }
     private readonly IOutboxRepository _outboxRepository;
         public async Task<CompanyCreated> CreateCompanyAsync(CompanyCreatedRequest companyCreatedRequest)
-        {
+        { 
+            //this request takes the provided companycreatedRequest and uses it to create and save the company in the database.
             var company = new CompanyCreated()
             {
                 Name = companyCreatedRequest.name,
@@ -48,7 +50,7 @@ namespace company.API.Services
                 PreliminaryNotes = companyCreatedRequest.Preliminarynotes,
                 Id = Guid.CreateVersion7()
             };
-
+            
             await using var session = _store.LightweightSession();
             session.Events.StartStream(company.Id, company);
 
@@ -60,7 +62,8 @@ namespace company.API.Services
         }
 
         public async Task<Company> DeleteCompany(Guid id)
-        {
+        { 
+            //uses the received id to delete a company from the database
             await using var session = _store.LightweightSession();
             var company = await _querySession.LoadAsync<Company>(id);
             if (company == null)
@@ -87,8 +90,9 @@ namespace company.API.Services
             
         }
 
-        public async Task<CompanyGeneralInformationUpdate> UpdateCompanyGeneralInformationAsync(Guid id, CompanyDTOs.CompanyGeneralInformationUpdateRequest companyGeneralInformationUpdateRequest)
-        {
+        public async Task<CompanyGeneralInformationUpdate> UpdateCompanyGeneralInformationAsync(Guid id, CompanyGeneralInformationUpdateRequest companyGeneralInformationUpdateRequest)
+        { 
+            //this method updates the generalinformation of the Company. To update requirements or paymentinformation use another method.
              await using var session = _store.LightweightSession();
             var company = await _querySession.LoadAsync<Company>(id);
             if (company == null)
@@ -117,7 +121,7 @@ namespace company.API.Services
             return companyGeneralInfoUpdateEvent;
             }
 
-        public async Task<CompanyPaymentinformationUpdated> UpdateCompanyPaymentInformation(Guid id, CompanyDTOs.UpdateCompanyPaymentinformationRequest updateCompanyPaymentinformationRequest)
+        public async Task<CompanyPaymentinformationUpdated> UpdateCompanyPaymentInformation(Guid id, UpdateCompanyPaymentinformationRequest updateCompanyPaymentinformationRequest)
         {
              await using var session = _store.LightweightSession();
             var company = await _querySession.LoadAsync<Company>(id);
@@ -126,6 +130,22 @@ namespace company.API.Services
                 throw new KeyNotFoundException($"Company with ID: {id} not found for payment information update");
                 
             }
+            if (company.BIC.IsNotEmpty())
+            {
+                _companyValidationService.ValidateBIC(company.BIC);
+            }
+            if (company.EAN.IsNotEmpty())
+            {
+                _companyValidationService.ValidateEAN(company.EAN);
+            }
+            
+            
+            if (company.IBAN.IsNotEmpty())
+            {
+             _companyValidationService.ValidateIBAN(company.IBAN);
+            }
+                           
+            
             var paymentInfoUpdateEvent = new CompanyPaymentinformationUpdated
             {
                 IBAN = updateCompanyPaymentinformationRequest.IBAN,

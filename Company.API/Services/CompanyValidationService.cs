@@ -7,14 +7,14 @@ namespace company.API.Services
 {
     public interface ICompanyValidationService
     {
-        public string ValidateEAN(string EANToValidate);
-        public string ValidateBIC(string BICToValidate); 
-        public string ValidateIBAN(string IBANToValidate);
+        public bool ValidateEAN(string EANToValidate);
+        public bool ValidateBIC(string BICToValidate); 
+        public bool ValidateIBAN(string IBANToValidate);
 
     }
     public class CompanyValidationService: ICompanyValidationService
     {
-         public string ValidateEAN(string EANToValidate)
+         public bool ValidateEAN(string EANToValidate)
         {
             if (!EANToValidate.All(char.IsDigit))
             {
@@ -26,9 +26,9 @@ namespace company.API.Services
                 throw new ArgumentException("EAN must be between 8 and 13 characters long");
             }
 
-            return EANToValidate;
+            return true;
         }
-        public string ValidateBIC(string BICToValidate)
+        public bool ValidateBIC(string BICToValidate)
         {
             if (!BICToValidate.All(char.IsLetter))
             {
@@ -42,9 +42,9 @@ namespace company.API.Services
             {
                 throw new ArgumentException("BIC must be between 8 and 11 characters long");
             }
-            return BICToValidate;
+            return true;
         }
-        public string ValidateIBAN(string IBANToValidate)
+        public bool ValidateIBAN(string IBANToValidate)
         {
             if (!IBANToValidate.All(char.IsLetterOrDigit))
             {
@@ -54,7 +54,7 @@ namespace company.API.Services
             {
                 throw new ArgumentException("IBAN must have a length of at least 18. max 34");
             } 
-            return IBANToValidate;
+            return true;
         }
              //public bool IsAllUppercase(string str)
         //{
