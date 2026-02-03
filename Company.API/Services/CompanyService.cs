@@ -5,26 +5,32 @@ using System.Threading.Tasks;
 using company.Infrastructure;
 using company.Shared.Events;
 using company.Shared.Models;
-using Company.API.DTO;
+using company.API.DTO;
 using Marten;
-using static Company.API.DTO.CompanyDTOs;
+using static company.API.DTO.CompanyDTOs;
+using company.API.Services;
 
-namespace Company.API.Services
+namespace company.API.Services
 {
     public interface ICompanyServiceInterface
     {
-        Task<CompanyCreated> CreateCompanyAsync(CompanyDTOs.CompanyCreatedRequest companyCreated);
+        Task<CompanyCreated> CreateCompanyAsync(CompanyCreatedRequest companyCreated);
         Task<Company> GetCompany(Guid id);  
         Task<Company> DeleteCompany(Guid id); 
-        Task<CompanyGeneralInformationUpdate>UpdateCompanyGeneralInformationAsync(Guid id, CompanyDTOs.CompanyGeneralInformationUpdateRequest companyGeneralInformationUpdateRequest); 
-        Task<CompanyPaymentinformationUpdated>UpdateCompanyPaymentInformation(Guid id, CompanyDTOs.UpdateCompanyPaymentinformationRequest updateCompanyPaymentinformationRequest); 
-        Task<RequirementsUpdated> UpdateCompanyRequirements(Guid id,CompanyDTOs.UpdateRequirementsRequest updateRequirementsRequest);
+        Task<CompanyGeneralInformationUpdate>UpdateCompanyGeneralInformationAsync(Guid id, CompanyGeneralInformationUpdateRequest companyGeneralInformationUpdateRequest); 
+        Task<CompanyPaymentinformationUpdated>UpdateCompanyPaymentInformation(Guid id, UpdateCompanyPaymentinformationRequest updateCompanyPaymentinformationRequest); 
+        Task<RequirementsUpdated> UpdateCompanyRequirements(Guid id, UpdateRequirementsRequest updateRequirementsRequest);
     }
     public class CompanyService : ICompanyServiceInterface
     {
         private readonly IDocumentStore _store;
         private readonly IQuerySession _querySession; 
-        private readonly ICompanyValidationService _companyValidationService;
+        private readonly ICompanyValidationService _companyValidationService; 
+        public CompanyService(IDocumentStore store, IQuerySession querySession, IOutboxRepository outboxRepository){
+        _store = store;
+        _querySession = querySession;
+        _outboxRepository = outboxRepository;
+        }
     private readonly IOutboxRepository _outboxRepository;
         public async Task<CompanyCreated> CreateCompanyAsync(CompanyCreatedRequest companyCreatedRequest)
         {
@@ -43,7 +49,6 @@ namespace Company.API.Services
                 Id = Guid.CreateVersion7()
             };
 
-           
             await using var session = _store.LightweightSession();
             session.Events.StartStream(company.Id, company);
 
@@ -77,6 +82,7 @@ namespace Company.API.Services
 
         public async Task<Company> GetCompany(Guid id)
         {
+           
             return await _querySession.LoadAsync<Company>(id);
             
         }
@@ -108,7 +114,7 @@ namespace Company.API.Services
             _outboxRepository.AddOutboxMessage(new OutboxMessage(companyGeneralInfoUpdateEvent));
             await _outboxRepository.SaveChangesAsync();
             await session.SaveChangesAsync(); 
-            return company;
+            return companyGeneralInfoUpdateEvent;
             }
 
         public async Task<CompanyPaymentinformationUpdated> UpdateCompanyPaymentInformation(Guid id, CompanyDTOs.UpdateCompanyPaymentinformationRequest updateCompanyPaymentinformationRequest)
@@ -136,7 +142,7 @@ namespace Company.API.Services
             _outboxRepository.AddOutboxMessage(new OutboxMessage(paymentInfoUpdateEvent));
             await _outboxRepository.SaveChangesAsync();
             await session.SaveChangesAsync(); 
-            return company;
+            return paymentInfoUpdateEvent;
         }
 
         public async Task<RequirementsUpdated> UpdateCompanyRequirements(Guid id, CompanyDTOs.UpdateRequirementsRequest updateRequirementsRequest)
@@ -157,7 +163,7 @@ namespace Company.API.Services
             _outboxRepository.AddOutboxMessage(new OutboxMessage(requirementsUpdateEvent));
             await _outboxRepository.SaveChangesAsync();
             await session.SaveChangesAsync(); 
-            return company;
+            return requirementsUpdateEvent;
         }
     }
 }

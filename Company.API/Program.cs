@@ -1,4 +1,5 @@
 using company.Api.Projection;
+using company.API.Services;
 using company.Infrastructure;
 using company.Shared.Extensions;
 using JasperFx.Events.Projections;
@@ -29,7 +30,9 @@ public class Program
 
         builder.Services.BootstrapApplication(company.Shared.Settings.companyApiName);
 
-        builder.Services.AddTransient<IOutboxRepository, OutboxRepository>();
+        builder.Services.AddTransient<IOutboxRepository, OutboxRepository>(); 
+        builder.Services.AddScoped<ICompanyServiceInterface, CompanyService>();
+        builder.Services.AddScoped<ICompanyValidationService, CompanyValidationService>();
 
         builder.Services.AddMarten(options =>
         {

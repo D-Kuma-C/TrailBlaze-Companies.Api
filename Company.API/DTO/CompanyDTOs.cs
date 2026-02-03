@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using company.Shared.Events;
 using company.Shared.Models;
 
-namespace Company.API.DTO
+namespace company.API.DTO
 {
     public class CompanyDTOs
     {

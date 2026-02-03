@@ -3,15 +3,16 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace Company.API.Services 
+namespace company.API.Services 
 {
     public interface ICompanyValidationService
     {
         public string ValidateEAN(string EANToValidate);
         public string ValidateBIC(string BICToValidate); 
+        public string ValidateIBAN(string IBANToValidate);
 
     }
-    public class CompanyValidationService
+    public class CompanyValidationService: ICompanyValidationService
     {
          public string ValidateEAN(string EANToValidate)
         {
@@ -43,7 +44,7 @@ namespace Company.API.Services
             }
             return BICToValidate;
         }
-        public string validateIBAN(string IBANToValidate)
+        public string ValidateIBAN(string IBANToValidate)
         {
             if (!IBANToValidate.All(char.IsLetterOrDigit))
             {
