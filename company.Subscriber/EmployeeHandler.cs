@@ -1,9 +1,6 @@
 ﻿using company.Shared.Events;
 using company.Shared.Models;
 using Dafda.Consuming;
-using Google.Protobuf;
-using Google.Protobuf.Reflection;
-using JasperFx.CodeGeneration.Frames;
 using Marten;
 
 namespace company.Subscriber;
