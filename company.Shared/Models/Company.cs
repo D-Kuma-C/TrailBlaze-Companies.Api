@@ -36,6 +36,8 @@ public class Company
 
 
 
+    public List<CompanyStudent> Students { get; set; } = [];
+
 
     public void Apply(CompanyCreated companyCreated)
     {
@@ -53,6 +55,21 @@ public class Company
         Created = DateTime.Now.ToString("G");
         DateModified = DateTime.Now.ToString("G");
     }
+
+    public void Apply(StudentCompanyConnected studentCompanyConnected)
+    {
+        Students.Add(new CompanyStudent
+        {
+            StudentId = studentCompanyConnected.StudentId,
+            Status = studentCompanyConnected.Status
+        });
+    }
+}
+
+public class CompanyStudent
+{
+    public Guid StudentId { get; set; }
+    public StudentCompanyConnected.EStatus Status { get; set; }
     public void Apply(RequirementsCreated requirementsCreated)
     {
 
