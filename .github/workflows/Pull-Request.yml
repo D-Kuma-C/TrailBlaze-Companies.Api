@@ -1,0 +1,35 @@
+name: Company API PR Pipeline
+on: 
+    pull_request: 
+        branches: [main] 
+        paths: 
+            - Company.API 
+    push: 
+        branches: [PRPipelineSetupForCompany] 
+        paths: 
+            - Company.API
+jobs:
+    build:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v4
+
+            - name: Set up .NET
+              uses: actions/setup-dotnet@v4
+              with:
+                  dotnet-version: '10.0.x'
+
+            - name: Restore dependencies
+              run: dotnet restore Company.API/Company.API.csproj
+
+            - name: Build
+              run: dotnet build Company.API/Company.API.csproj --no-restore --configuration Release
+
+            - name: Run tests
+              run: dotnet test Company.API.Tests/Company.API.Tests.csproj --no-build --configuration Release --logger "trx;LogFileName=test-results.trx"
+
+            - name: Upload test results
+              uses: actions/upload-artifact@v4
+              with:
+                  name: Test Results
