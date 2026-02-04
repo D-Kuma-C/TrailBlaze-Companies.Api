@@ -4,9 +4,9 @@ on:
         branches: [main] 
         paths: 
             - Company.API 
-    push: 
-        branches: [PRPipelineSetupForCompany] 
-        paths: 
+    #push: 
+     #   branches: [PRPipelineSetupForCompany] 
+      #  paths: 
             - Company.API
             # To trigger the workflow manually
 jobs:
