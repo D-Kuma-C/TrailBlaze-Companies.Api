@@ -21,7 +21,13 @@ private static async Task Main(string[] args)
         {
             services.BootstrapApplication(Settings.companySubscriberName);
 
-            services.AddSingleton<NoOpHandler>();
+            services.AddDbContext<CompanyDbContext>(options =>
+            {
+                options.UseNpgsql(hostBuilderContext.Configuration.GetConnectionString("Marten")!).UseSnakeCaseNamingConvention();
+            }); 
+            services.AddTransient<IDispatchService, DispatchService>(); 
+            services.AddTransient<IOutboxRepository, OutboxRepository>();
+            services.AddHostedService<PollingDispatcher>();
             services.AddProducerFor<IKafkaPublisher, KafkaPublisher>(options =>
             {
                 options.WithConfigurationSource(hostBuilderContext.Configuration);
