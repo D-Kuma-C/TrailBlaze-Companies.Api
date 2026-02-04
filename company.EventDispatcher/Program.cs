@@ -5,41 +5,45 @@ using company.Shared.Dispatcher;
 using company.Shared.Events;
 using company.Shared.Extensions;
 using Dafda.Configuration;
+using Dafda.Consuming;
 using Microsoft.EntityFrameworkCore;
-using Serilog;
+using Serilog; 
+using JasperFx.Events.Projections;
+using company.Api.Projection;
+using Microsoft.Extensions.Options;
 
 
-var builder = WebApplication.CreateBuilder(args);
+internal class Program{
+//var builder = WebApplication.CreateBuilder(args); 
+private static async Task Main(string[] args)
+    {
+        var builder = Host.CreateDefaultBuilder([]).ConfigureServices((hostBuilderContext, services) =>
+        {
+            services.BootstrapApplication(Settings.companySubscriberName);
 
-// Add services to the container.
+            services.AddDbContext<CompanyDbContext>(options =>
+            {
+                options.UseNpgsql(hostBuilderContext.Configuration.GetConnectionString("Marten")!).UseSnakeCaseNamingConvention();
+            }); 
+            services.AddTransient<IDispatchService, DispatchService>(); 
+            services.AddTransient<IOutboxRepository, OutboxRepository>();
+            services.AddHostedService<PollingDispatcher>();
+            services.AddProducerFor<IKafkaPublisher, KafkaPublisher>(options =>
+            {
+                options.WithConfigurationSource(hostBuilderContext.Configuration);
+                options.WithBootstrapServers("host.docker.internal:9093");
+                options.WithConfiguration("security.protocol", "PLAINTEXT");
+                options.Register<CompanyCreated>("company-dev", "company-created", x => x.Id.ToString());
+            });
+        }).UseSerilog().UseEnvironment("Development");
+    
 
+        var app = builder.Build();
 
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddDbContext<CompanyDbContext>(options =>
-{
-    options.UseNpgsql(builder.Configuration.GetConnectionString("marten")!).UseSnakeCaseNamingConvention();
-});
-builder.Services.AddSerilog();
-
-builder.Services.BootstrapApplication(Settings.companyEventDispatcherName);
-
-builder.Services.AddLogging();
-
-builder.Services.AddTransient<IDispatchService, DispatchService>();
-builder.Services.AddTransient<IOutboxRepository, OutboxRepository>();
-builder.Services.AddHostedService<PollingDispatcher>();
-builder.Services.AddProducerFor<IKafkaPublisher, KafkaPublisher>(options =>
-{
-    options.WithConfigurationSource(builder.Configuration);
-    options.WithBootstrapServers($"host.docker.internal:9093");
-    options.WithConfiguration("security.protocol", "PLAINTEXT");
-
-    options.Register<CompanyCreated>("company-dev", "company_created", x => x.Id.ToString());
-});
-
-var app = builder.Build();
-
-// Configure the HTTP request pipeline.
+        // Configure the HTTP request pipeline.
 
 
-app.Run();
+        await app.RunAsync();
+    
+}
+}
