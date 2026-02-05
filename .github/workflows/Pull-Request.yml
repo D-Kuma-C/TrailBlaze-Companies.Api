@@ -1,14 +1,8 @@
 name: Company API PR Pipeline
 on: 
-    pull_request: 
-        branches: [main] 
-        paths: 
-            - Company.API 
-    #push: 
-     #   branches: [PRPipelineSetupForCompany] 
-      #  paths: 
-            - Company.API
-            # To trigger the workflow manually
+  push:
+     branches: [main] 
+  pull_request:       
 jobs:
     build:
         runs-on: ubuntu-latest
@@ -23,14 +17,24 @@ jobs:
 
             - name: Restore dependencies
               run: dotnet restore Company.API/Company.API.csproj
-
+            - name: Start containers
+              run: docker compose up -d
             - name: Build
               run: dotnet build Company.API/Company.API.csproj --no-restore --configuration Release
 
             - name: Run tests
               run: dotnet test Company.API.Tests/Company.API.Tests.csproj --no-build --configuration Release --logger "trx;LogFileName=test-results.trx"
-
-            - name: Upload test results
+            - name: Upload test results (artifact)
+              if: always()
               uses: actions/upload-artifact@v4
               with:
-                  name: Test Results
+                name: test-results
+                path: '**/TestResults/*.trx'
+
+            - name: Publish test report to PR
+              if: always()
+              uses: dorny/test-reporter@v1
+              with:
+                name: Test Results
+                path: '**/TestResults/*.trx'
+                reporter: dotnet-trx
