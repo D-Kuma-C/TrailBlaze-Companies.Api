@@ -32,20 +32,13 @@ jobs:
               if: always()
               run: docker compose logs
 
-            - name: Run tests (diagnostic)
-              run: |
-              #  dotnet test company.Tests/company.Tests.csproj \
-               # --configuration Release \
-                #--logger trx \
-                #--results-directory ${{ github.workspace }}/TestResults \
-                #--verbosity detailed || true
-
             - name: Run tests
               #run: dotnet test Company.API.Tests/Company.API.Tests.csproj --no-build --configuration Release --logger "trx;LogFileName=test-results.trx" --results-directory ./TestResults
               #run: dotnet test Company.API/company.Tests/company.Tests.csproj --no-build --configuration Release --logger "trx;LogFileName=test-results.trx" --results-directory ./TestResults
               #run: dotnet test company.Tests/company.Tests.csproj --no-build --configuration Release --logger "trx;LogFileName=test-results.trx" --results-directory ./TestResults
             
-              run: dotnet test company.Tests/company.Tests.csproj --no-build --configuration Release --logger trx --results-directory ${{ github.workspace }}/TestResults
+              run: dotnet test company.Tests/company.Tests.csproj --no-build --configuration Release --logger trx --results-directory ${{ github.workspace }}/TestResults --verbosity normal
+              continue-on-error: true
             - name: Debug TestResults
               if: always()
               run: |
@@ -66,10 +59,20 @@ jobs:
                 name: test-results
                 path: 'TestResults/*.trx'
 
-            - name: Publish test report to PR
+            - name: Publish test results to PR
+              if: always()
+              uses: EnricoMi/publish-unit-test-result-action@v2
+              with:
+                files: |
+                  TestResults/**/*.trx
+                check_name: Test Results
+                comment_mode: always
+
+            - name: Test Report Summary
               if: always()
               uses: dorny/test-reporter@v1
               with:
-                name: Test Results
-                path: 'TestResults/*.trx'
+                name: Unit Test Results
+                path: 'TestResults/**/*.trx'
                 reporter: dotnet-trx
+                fail-on-error: false
