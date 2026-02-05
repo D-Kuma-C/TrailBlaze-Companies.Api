@@ -26,7 +26,7 @@ jobs:
               run: dotnet build Company.API/Company.API.csproj --no-restore --configuration Release
 
             - name: Run tests
-              run: dotnet test Company.API.Tests/Company.API.Tests.csproj --no-build --configuration Release --logger "trx;LogFileName=test-results.trx"--results-directory ./TestResults
+              run: dotnet test Company.API.Tests/Company.API.Tests.csproj --no-build --configuration Release --logger "trx;LogFileName=test-results.trx" --results-directory./TestResults
             - name: Upload test results (artifact)
               if: always()
               uses: actions/upload-artifact@v4
