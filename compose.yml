@@ -37,20 +37,20 @@ services:
     networks:
       - trailblaze_net
     
-  company-producer:
-    container_name: company-eventDispatcher
-    restart: unless-stopped
-    build: 
-      context: .
-      dockerfile: company.EventDispatcher/Dockerfile
-    environment:
-      ASPNETCORE_ENVIRONMENT: Development
+  #company-producer:
+   # container_name: company-eventDispatcher
+    #restart: unless-stopped
+    #build: 
+     # context: .
+      #dockerfile: company.EventDispatcher/Dockerfile
+    #environment:
+     # ASPNETCORE_ENVIRONMENT: Development
       #KAFKA_BOOTSTRAP: kafka-server:9092
-    depends_on:
-      company-db:
-        condition: service_healthy
-    networks:
-      - trailblaze_net
+    #depends_on:
+     # company-db:
+      #  condition: service_healthy
+    #networks:
+     # - trailblaze_net
 
     
 
