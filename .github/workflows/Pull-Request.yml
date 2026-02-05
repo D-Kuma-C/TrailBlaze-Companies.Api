@@ -24,7 +24,8 @@ jobs:
               run: docker compose up --build -d
             - name: Build
               run: dotnet build Company.API/Company.API.csproj --no-restore --configuration Release
-
+            - name: "wait for database"
+              run: sleep 25
             - name: Run tests
               #run: dotnet test Company.API.Tests/Company.API.Tests.csproj --no-build --configuration Release --logger "trx;LogFileName=test-results.trx" --results-directory ./TestResults
               #run: dotnet test Company.API/company.Tests/company.Tests.csproj --no-build --configuration Release --logger "trx;LogFileName=test-results.trx" --results-directory ./TestResults
@@ -42,6 +43,7 @@ jobs:
                 ls -la TestResults || echo "TestResults folder does not exist"
                 echo "Searching for trx:"
                 find . -name "*.trx" || true
+                
 
             - name: Upload test results (artifact)
               if: always()
