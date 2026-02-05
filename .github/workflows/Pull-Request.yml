@@ -30,7 +30,7 @@ jobs:
               #run: dotnet test Company.API/company.Tests/company.Tests.csproj --no-build --configuration Release --logger "trx;LogFileName=test-results.trx" --results-directory ./TestResults
               #run: dotnet test company.Tests/company.Tests.csproj --no-build --configuration Release --logger "trx;LogFileName=test-results.trx" --results-directory ./TestResults
             
-              run: dotnet test company.Tests/company.Tests.csproj --no-build --configuration Release --logger "trx;LogFileName=test-results.trx" --results-directory ${{ github.workspace }}/TestResults
+              run: dotnet test company.Tests/company.Tests.csproj --no-build --configuration Release --logger trx --results-directory ${{ github.workspace }}/TestResults
             - name: Debug TestResults
               if: always()
               run: |
