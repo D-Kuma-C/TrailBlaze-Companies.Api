@@ -2,7 +2,6 @@
 using company.Tests.Fixture;
 using System.Net.Http.Json;
 using System.Text.Json;
-using static company.Api.Controllers.CompanyController;
 using static company.API.DTO.CompanyDTOs;
 
 
