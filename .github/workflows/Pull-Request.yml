@@ -6,6 +6,10 @@ on:
 jobs:
     build:
         runs-on: ubuntu-latest
+        permissions:
+          contents: read
+          checks: write
+          pull-requests: write
         steps:
             - name: Checkout code
               uses: actions/checkout@v4
@@ -29,7 +33,7 @@ jobs:
 
             - name: "wait for database"
               run: sleep 25
-              
+
             - name: Build tests
               run: dotnet build company.Tests/company.Tests.csproj --configuration Release
             - name: Run tests
@@ -69,6 +73,8 @@ jobs:
                 check_name: Test Results
                 comment_mode: always
                 fail_on: nothing
+              env:
+                GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
             - name: Test Report Summary
               if: always()
