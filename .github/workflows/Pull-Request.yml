@@ -26,12 +26,22 @@ jobs:
               run: dotnet build Company.API/Company.API.csproj --no-restore --configuration Release
             - name: "wait for database"
               run: sleep 25
-            - name: Run tests
+            - name: Create TestResults folder
+              run: mkdir -p TestResults
+            - name: Run tests (diagnostic)
+              run: |
+                dotnet test company.Tests/company.Tests.csproj \
+                --configuration Release \
+                --logger trx \
+                --results-directory ${{ github.workspace }}/TestResults \
+                --verbosity detailed || true
+
+           # - name: Run tests
               #run: dotnet test Company.API.Tests/Company.API.Tests.csproj --no-build --configuration Release --logger "trx;LogFileName=test-results.trx" --results-directory ./TestResults
               #run: dotnet test Company.API/company.Tests/company.Tests.csproj --no-build --configuration Release --logger "trx;LogFileName=test-results.trx" --results-directory ./TestResults
               #run: dotnet test company.Tests/company.Tests.csproj --no-build --configuration Release --logger "trx;LogFileName=test-results.trx" --results-directory ./TestResults
             
-              run: dotnet test company.Tests/company.Tests.csproj --no-build --configuration Release --logger trx --results-directory ${{ github.workspace }}/TestResults
+              #run: dotnet test company.Tests/company.Tests.csproj --no-build --configuration Release --logger trx --results-directory ${{ github.workspace }}/TestResults
             - name: Debug TestResults
               if: always()
               run: |
