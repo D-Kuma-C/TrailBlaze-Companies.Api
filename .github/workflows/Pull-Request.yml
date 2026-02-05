@@ -18,7 +18,7 @@ jobs:
             - name: Restore dependencies
               run: dotnet restore Company.API/Company.API.csproj
             - name: Start containers
-              run: docker compose up -d
+              run: docker compose up --build
             - name: Build
               run: dotnet build Company.API/Company.API.csproj --no-restore --configuration Release
 
