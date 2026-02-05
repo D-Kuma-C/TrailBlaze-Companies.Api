@@ -26,30 +26,27 @@ jobs:
               run: dotnet build Company.API/Company.API.csproj --no-restore --configuration Release
             - name: "wait for database"
               run: sleep 25
-            - name: Create TestResults folder
-              run: mkdir -p TestResults
-            - name: Docker logs
-              if: always()
-              run: docker compose logs
+            
 
             - name: Run tests
-              #run: dotnet test Company.API.Tests/Company.API.Tests.csproj --no-build --configuration Release --logger "trx;LogFileName=test-results.trx" --results-directory ./TestResults
-              #run: dotnet test Company.API/company.Tests/company.Tests.csproj --no-build --configuration Release --logger "trx;LogFileName=test-results.trx" --results-directory ./TestResults
-              #run: dotnet test company.Tests/company.Tests.csproj --no-build --configuration Release --logger "trx;LogFileName=test-results.trx" --results-directory ./TestResults
-            
-              run: dotnet test company.Tests/company.Tests.csproj --no-build --configuration Release --logger trx --results-directory ${{ github.workspace }}/TestResults --verbosity normal
+              run: dotnet test company.Tests/company.Tests.csproj --no-build --configuration Release --logger "trx;LogFileName=test-results.trx" --results-directory TestResults --verbosity detailed
               continue-on-error: true
-            - name: Debug TestResults
+            
+            - name: Verify test results exist
               if: always()
               run: |
-               echo "Workspace:"
-                pwd
-                echo "Contents:"
+                echo "Searching for test result files..."
+                if [ -d "TestResults" ]; then
+                  echo "TestResults directory exists"
+                  ls -la TestResults/
+                else
+                  echo "TestResults directory does not exist, creating it..."
+                  mkdir -p TestResults
+                fi
+                echo "Searching for all .trx files in workspace..."
+                find . -name "*.trx" -type f
+                echo "Current directory contents:"
                 ls -la
-                echo "TestResults:"
-                ls -la TestResults || echo "TestResults folder does not exist"
-                echo "Searching for trx:"
-                find . -name "*.trx" || true
                 
 
             - name: Upload test results (artifact)
@@ -57,22 +54,23 @@ jobs:
               uses: actions/upload-artifact@v4
               with:
                 name: test-results
-                path: 'TestResults/*.trx'
+                path: TestResults/
+                if-no-files-found: warn
 
             - name: Publish test results to PR
               if: always()
               uses: EnricoMi/publish-unit-test-result-action@v2
               with:
-                files: |
-                  TestResults/**/*.trx
+                files: TestResults/test-results.trx
                 check_name: Test Results
                 comment_mode: always
+                fail_on: nothing
 
             - name: Test Report Summary
               if: always()
               uses: dorny/test-reporter@v1
               with:
                 name: Unit Test Results
-                path: 'TestResults/**/*.trx'
+                path: 'TestResults/test-results.trx'
                 reporter: dotnet-trx
                 fail-on-error: false
