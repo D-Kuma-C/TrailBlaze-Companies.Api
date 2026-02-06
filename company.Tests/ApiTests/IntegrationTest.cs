@@ -129,7 +129,7 @@ public class IntegrationTest : IDisposable
              RegNumber: "0044",
              VatCode: "DK12345678"
             );
-        var addPaymentInfoResult = await _fixture.DefaultHttpClient.PatchAsJsonAsync($"/Company/company/update/paymentinformation/{companyId}", PaymentINfo);
+        var addPaymentInfoResult = await _fixture.DefaultHttpClient.PutAsJsonAsync($"/Company/company/update/paymentinformation/{companyId}", PaymentINfo);
         var contentOfPaymentInfo = await addPaymentInfoResult.Content.ReadFromJsonAsync<CompanyPaymentinformationUpdated>();
         Assert.True(contentOfPaymentInfo.BIC == PaymentINfo.BIC);
         var PaymentINfo2 = new UpdateCompanyPaymentinformationRequest(
