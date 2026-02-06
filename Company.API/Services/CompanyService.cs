@@ -17,7 +17,7 @@ namespace company.API.Services
     {
         Task<CompanyCreated> CreateCompanyAsync(CompanyCreatedRequest companyCreated);
         Task<Company> GetCompany(Guid id);  
-        Task<Company> DeleteCompany(Guid id); 
+        Task<CompanyDeleted> DeleteCompany(Guid id); 
         Task<CompanyGeneralInformationUpdate>UpdateCompanyGeneralInformationAsync(Guid id, CompanyGeneralInformationUpdateRequest companyGeneralInformationUpdateRequest); 
         Task<CompanyPaymentinformationUpdated>UpdateCompanyPaymentInformation(Guid id, UpdateCompanyPaymentinformationRequest updateCompanyPaymentinformationRequest); 
         Task<RequirementsUpdated> UpdateCompanyRequirements(Guid id, UpdateRequirementsRequest updateRequirementsRequest);
@@ -26,13 +26,16 @@ namespace company.API.Services
     {
         private readonly IDocumentStore _store;
         private readonly IQuerySession _querySession; 
-        private readonly ICompanyValidationService _companyValidationService; 
-        public CompanyService(IDocumentStore store, IQuerySession querySession, IOutboxRepository outboxRepository){
-        _store = store;
-        _querySession = querySession;
-        _outboxRepository = outboxRepository;
+        private readonly ICompanyValidationService _companyValidationService;
+        private readonly IOutboxRepository _outboxRepository;
+
+        public CompanyService(IDocumentStore store, IQuerySession querySession, IOutboxRepository outboxRepository, ICompanyValidationService companyValidationService)
+        {
+            _store = store ?? throw new ArgumentNullException(nameof(store));
+            _querySession = querySession ?? throw new ArgumentNullException(nameof(querySession));
+            _outboxRepository = outboxRepository ?? throw new ArgumentNullException(nameof(outboxRepository));
+            _companyValidationService = companyValidationService ?? throw new ArgumentNullException(nameof(companyValidationService));
         }
-    private readonly IOutboxRepository _outboxRepository;
         public async Task<CompanyCreated> CreateCompanyAsync(CompanyCreatedRequest companyCreatedRequest)
         { 
             //this request takes the provided companycreatedRequest and uses it to create and save the company in the database.
@@ -61,7 +64,7 @@ namespace company.API.Services
             return company;
         }
 
-        public async Task<Company> DeleteCompany(Guid id)
+        public async Task<CompanyDeleted> DeleteCompany(Guid id)
         { 
             //uses the received id to delete a company from the database
             await using var session = _store.LightweightSession();
@@ -80,7 +83,7 @@ namespace company.API.Services
             session.HardDelete(company);
 
             await session.SaveChangesAsync(); 
-            return company;
+            return companyDeletedEvent;
         }
 
         public async Task<Company> GetCompany(Guid id)
@@ -155,8 +158,6 @@ namespace company.API.Services
                 RegNumber = updateCompanyPaymentinformationRequest.RegNumber,
                 VatCode = updateCompanyPaymentinformationRequest.VatCode
             };
-           
-
 
             session.Events.Append(id, paymentInfoUpdateEvent);
             _outboxRepository.AddOutboxMessage(new OutboxMessage(paymentInfoUpdateEvent));
