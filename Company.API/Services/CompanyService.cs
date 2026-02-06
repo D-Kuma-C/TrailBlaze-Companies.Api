@@ -133,19 +133,19 @@ namespace company.API.Services
                 throw new KeyNotFoundException($"Company with ID: {id} not found for payment information update");
                 
             }
-            if (company.BIC.IsNotEmpty())
+            if (updateCompanyPaymentinformationRequest.BIC.IsNotEmpty())
             {
-                _companyValidationService.ValidateBIC(company.BIC);
+                _companyValidationService.ValidateBIC(updateCompanyPaymentinformationRequest.BIC);
             }
-            if (company.EAN.IsNotEmpty())
+            if (updateCompanyPaymentinformationRequest.EAN.IsNotEmpty())
             {
-                _companyValidationService.ValidateEAN(company.EAN);
+                _companyValidationService.ValidateEAN(updateCompanyPaymentinformationRequest.EAN);
             }
             
             
-            if (company.IBAN.IsNotEmpty())
+            if (updateCompanyPaymentinformationRequest.IBAN.IsNotEmpty())
             {
-             _companyValidationService.ValidateIBAN(company.IBAN);
+             _companyValidationService.ValidateIBAN(updateCompanyPaymentinformationRequest.IBAN);
             }
                            
             
