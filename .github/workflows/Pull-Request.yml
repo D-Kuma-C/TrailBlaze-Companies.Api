@@ -29,6 +29,10 @@ jobs:
 
             - name: Start containers
               run: docker compose up --build -d
+
+            - name: Export host connection string for tests
+              run: |
+                echo "ConnectionStrings__Marten=Host=localhost;Port=1235;Database=company_db;Username=postgres;Password=1235;" >> $GITHUB_ENV
             
             - name: Wait for database to be ready
               run: |
