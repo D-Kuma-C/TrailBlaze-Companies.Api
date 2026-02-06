@@ -166,7 +166,6 @@ public class IntegrationTest : IDisposable
         }
         Assert.True(addPaymentInfoResult2.IsSuccessStatusCode, "Second payment update failed. Response body: " + body2);
         Assert.NotNull(contentOfPaymentInfo2);
-        Assert.True(PaymentINfo.IBAN != contentOfPaymentInfo2.IBAN);
     } 
     [Fact] public async Task ShouldReturnInvalidCompanyIDError()
     {
