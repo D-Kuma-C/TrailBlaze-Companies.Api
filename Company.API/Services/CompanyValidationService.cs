@@ -21,7 +21,7 @@ namespace company.API.Services
                throw new ArgumentException("EAN must contain only numeric characters");
             //    return BadRequest("EAN must contain only numeric characters.");
             } 
-            if (EANToValidate.Length<7|| EANToValidate.Length>12)
+            if (EANToValidate.Length < 8 || EANToValidate.Length > 13)
             {
                 throw new ArgumentException("EAN must be between 8 and 13 characters long");
             }
@@ -34,11 +34,11 @@ namespace company.API.Services
             {
                 throw new ArgumentException("BIC must contain only alphabetic characters");
             }
-            if (BICToValidate.All(char.IsUpper))
+            if (!BICToValidate.All(char.IsUpper))
             {
-                throw new ArgumentException("BIC must contain uppercase alphabetic characters");
+                throw new ArgumentException("BIC must contain only uppercase alphabetic characters");
             }
-            if (BICToValidate.Length>12 || BICToValidate.Length<7)
+            if (BICToValidate.Length > 12 || BICToValidate.Length < 8)
             {
                 throw new ArgumentException("BIC must be between 8 and 11 characters long");
             }
@@ -50,7 +50,7 @@ namespace company.API.Services
             {
                 throw new ArgumentException("IBAN must be made up of letters and digits");
             }
-            if (IBANToValidate.Length>18|| IBANToValidate.Length<35)
+            if (IBANToValidate.Length < 18 || IBANToValidate.Length > 34)
             {
                 throw new ArgumentException("IBAN must have a length of at least 18. max 34");
             } 
