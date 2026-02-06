@@ -141,7 +141,7 @@ public class IntegrationTest : IDisposable
             RegNumber: "0",
             VatCode: "DK"
            );
-        var addPaymentInfoResult2 = await _fixture.DefaultHttpClient.PatchAsJsonAsync($"/Company/company/update/paymentinformation/{companyId}", PaymentINfo2);
+        var addPaymentInfoResult2 = await _fixture.DefaultHttpClient.PutAsJsonAsync($"/Company/company/update/paymentinformation/{companyId}", PaymentINfo2);
         var contentOfPaymentInfo2 = await addPaymentInfoResult2.Content.ReadFromJsonAsync<CompanyPaymentinformationUpdated>();
         Assert.True(PaymentINfo.IBAN != contentOfPaymentInfo2!.IBAN); 
         Assert.True(addPaymentInfoResult2.IsSuccessStatusCode);
