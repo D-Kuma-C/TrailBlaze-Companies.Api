@@ -130,8 +130,20 @@ public class IntegrationTest : IDisposable
              VatCode: "DK12345678"
             );
         var addPaymentInfoResult = await _fixture.DefaultHttpClient.PutAsJsonAsync($"/Company/company/update/paymentinformation/{content.Id}", PaymentINfo);
-        var contentOfPaymentInfo = await addPaymentInfoResult.Content.ReadFromJsonAsync<CompanyPaymentinformationUpdated>();
-        Assert.True(contentOfPaymentInfo.BIC == PaymentINfo.BIC);
+        var body = await addPaymentInfoResult.Content.ReadAsStringAsync();
+        CompanyPaymentinformationUpdated? contentOfPaymentInfo = null;
+        try
+        {
+            contentOfPaymentInfo = JsonSerializer.Deserialize<CompanyPaymentinformationUpdated>(body);
+        }
+        catch (Exception)
+        {
+            Console.WriteLine("Failed to deserialize payment info response. Raw response body:\n" + body);
+            throw;
+        }
+        Assert.True(addPaymentInfoResult.IsSuccessStatusCode, "Payment update request failed. Response body: " + body);
+        Assert.NotNull(contentOfPaymentInfo);
+        Assert.True(contentOfPaymentInfo!.BIC == PaymentINfo.BIC);
         var PaymentINfo2 = new UpdateCompanyPaymentinformationRequest(
 
             IBAN: "12",
@@ -142,9 +154,20 @@ public class IntegrationTest : IDisposable
             VatCode: "DK"
            );
         var addPaymentInfoResult2 = await _fixture.DefaultHttpClient.PutAsJsonAsync($"/Company/company/update/paymentinformation/{content.Id}", PaymentINfo2);
-        var contentOfPaymentInfo2 = await addPaymentInfoResult2.Content.ReadFromJsonAsync<CompanyPaymentinformationUpdated>();
-        Assert.True(PaymentINfo.IBAN != contentOfPaymentInfo2!.IBAN); 
-        Assert.True(addPaymentInfoResult2.IsSuccessStatusCode);
+        var body2 = await addPaymentInfoResult2.Content.ReadAsStringAsync();
+        CompanyPaymentinformationUpdated? contentOfPaymentInfo2 = null;
+        try
+        {
+            contentOfPaymentInfo2 = JsonSerializer.Deserialize<CompanyPaymentinformationUpdated>(body2);
+        }
+        catch (Exception)
+        {
+            Console.WriteLine("Failed to deserialize payment info response (second call). Raw response body:\n" + body2);
+            throw;
+        }
+        Assert.True(addPaymentInfoResult2.IsSuccessStatusCode, "Second payment update failed. Response body: " + body2);
+        Assert.NotNull(contentOfPaymentInfo2);
+        Assert.True(PaymentINfo.IBAN != contentOfPaymentInfo2!.IBAN);
     } 
     [Fact] public async Task ShouldReturnInvalidCompanyIDError()
     {
