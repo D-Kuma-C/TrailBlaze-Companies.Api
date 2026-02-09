@@ -52,7 +52,23 @@ services:
     networks:
       - trailblaze_net
 
-    
+  company-subscriber:
+    container_name: company-subscriber
+    restart: unless-stopped
+    build: 
+      context: .
+      dockerfile: company.Subscriber/Dockerfile
+      args:
+        - GITHUB_TOKEN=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
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+    depends_on:
+      student-db: 
+        condition: service_healthy
+      kafka-server:
+        condition: service_healthy
+    networks:
+      - trailblaze_net   
 
 volumes:
   companyDbData:
