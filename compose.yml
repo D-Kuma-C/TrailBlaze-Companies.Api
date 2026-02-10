@@ -36,6 +36,16 @@ services:
         condition: service_healthy
     networks:
       - trailblaze_net
+ # redpandaconsole:
+  #  image: docker.redpanda.com/redpandadata/console:latest
+   # restart: always
+    #environment:
+     # KAFKA_BROKERS: kafka-server:9092
+      #KAFKA_TLS_ENABLED: "false"
+      #KAFKA_SASL_ENABLED: "false"
+      #KAFKA_SECURITY_PROTOCOL: PLAINTEXT
+    #ports:
+     # - "8080:8080"
     
   company-producer:
     container_name: company-eventDispatcher
@@ -52,7 +62,21 @@ services:
     networks:
       - trailblaze_net
 
-    
+  company-subscriber:
+    container_name: company-subscriber
+    restart: unless-stopped
+    build: 
+      context: .
+      dockerfile: company.Subscriber/Dockerfile
+      args:
+        - GITHUB_TOKEN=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
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+    depends_on:
+      student-db: 
+        condition: service_healthy
+    networks:
+      - trailblaze_net   
 
 volumes:
   companyDbData:
