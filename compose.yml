@@ -75,8 +75,6 @@ services:
     depends_on:
       student-db: 
         condition: service_healthy
-      kafka-server:
-        condition: service_healthy
     networks:
       - trailblaze_net   
 
