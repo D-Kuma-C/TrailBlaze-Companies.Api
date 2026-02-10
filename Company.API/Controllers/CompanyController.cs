@@ -75,7 +75,7 @@ namespace company.Api.Controllers
         [HttpDelete("company/delete/{id}")]
         public async Task<IActionResult> DeleteCompany([FromRoute] Guid id)
         {
-            var companyDeletedEvent = _companyService.DeleteCompany(id);
+            var companyDeletedEvent = await _companyService.DeleteCompany(id);
             
            // _logger.LogInformation("Deleted Company with ID: {Id},{Name},{CVR}", id, company.Name, company.CVR);
            _logger.LogInformation("Deleted Company with ID: {Id}", id);

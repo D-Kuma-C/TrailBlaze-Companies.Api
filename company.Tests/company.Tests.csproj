@@ -24,7 +24,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Company.API\company.Api.csproj" />
+    <ProjectReference Include="..\Company.API\Company.API.csproj" />
   </ItemGroup>
 
   <ItemGroup>
