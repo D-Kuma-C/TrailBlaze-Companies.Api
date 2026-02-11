@@ -1,4 +1,5 @@
-using company.Api.Projection;
+
+using company.Infrastructure.Projection;
 using company.Shared;
 using company.Shared.Events;
 using company.Shared.Extensions;
