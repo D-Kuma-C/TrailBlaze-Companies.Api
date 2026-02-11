@@ -2,7 +2,7 @@
 using company.Shared.Models;
 using Marten.Events.Aggregation;
 
-namespace company.Api.Projection
+namespace company.Infrastructure.Projection
 {
     public class CompanyProjection : SingleStreamProjection<Company, Guid>
     {

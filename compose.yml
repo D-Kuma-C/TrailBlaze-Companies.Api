@@ -73,7 +73,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
     depends_on:
-      student-db: 
+      company-db: 
         condition: service_healthy
     networks:
       - trailblaze_net   
