@@ -4,7 +4,7 @@ WORKDIR /app
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
-COPY ["company.Subscriber/company.companySubscriber.csproj", "company.Subscriber/"]
+COPY ["company.Subscriber/company.Subscriber.csproj", "company.Subscriber/"]
 COPY ["company.Shared/company.Shared.csproj", "company.Shared/"]
 COPY ["company.Infrastructure/company.Infrastructure.csproj", "company.Infrastructure/"]
 RUN dotnet restore "company.Subscriber/company.Subscriber.csproj"
