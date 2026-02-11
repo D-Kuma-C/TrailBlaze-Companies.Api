@@ -1,6 +1,6 @@
-using company.Api.Projection;
 using company.API.Services;
 using company.Infrastructure;
+using company.Infrastructure.Projection;
 using company.Shared.Extensions;
 using JasperFx.Events.Projections;
 using Marten;
