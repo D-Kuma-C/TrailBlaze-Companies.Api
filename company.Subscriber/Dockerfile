@@ -11,7 +11,7 @@ RUN dotnet restore "company.Subscriber/company.Subscriber.csproj"
 
 COPY . .
 WORKDIR /src/company.Subscriber
-RUN dotnet build "company.Subsxriber.csproj" -c $BUILD_CONFIGURATION -o /app/build
+RUN dotnet build "company.Subscriber.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
 FROM build AS publish
 ARG BUILD_CONFIGURATION=Release
