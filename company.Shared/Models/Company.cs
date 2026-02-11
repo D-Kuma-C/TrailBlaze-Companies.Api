@@ -64,17 +64,8 @@ public class Company
             Status = studentCompanyConnected.Status
         });
     }
+    
 
- public void Apply(RequirementsCreated requirementsCreated)
-    {
-
-
-        Personality = requirementsCreated.Personality;
-        ParsedSkills = requirementsCreated.Skills;
-        work_style = requirementsCreated.work_style;
-
-
-    }
     public void Apply(RequirementsUpdated requirementsUpdated)
     {
         Personality = requirementsUpdated.Personality;
@@ -82,11 +73,13 @@ public class Company
         work_style = requirementsUpdated.work_style;
         DateModified = DateTime.Now.ToString("G");
     }
+
     public void Apply(SkillsUpdated skillsUpdated)
     {
         ParsedSkills = skillsUpdated.Skills;
         DateModified = DateTime.Now.ToString("G");
     }
+
     public void Apply(CompanyGeneralInformationUpdate companyGeneralInformationUpdate)
     {
         Name = companyGeneralInformationUpdate.Name;
@@ -102,6 +95,7 @@ public class Company
         PreliminaryNotes = companyGeneralInformationUpdate.PreliminaryNotes;
         DateModified = DateTime.Now.ToString("G");
     }
+
     public void Apply(CompanyPaymentInformationProcessed companyPaymentInformationProcessed)
     {
         IBAN = companyPaymentInformationProcessed.IBAN;
@@ -112,6 +106,7 @@ public class Company
         VatCode = companyPaymentInformationProcessed.VatCode;
 
     }
+
     public void Apply(CompanyPaymentinformationUpdated companyPaymentInformationUpdated)
     {
         IBAN = companyPaymentInformationUpdated.IBAN;
@@ -128,5 +123,4 @@ public class CompanyStudent
 {
     public Guid StudentId { get; set; }
     public StudentCompanyConnected.EStatus Status { get; set; }
-   
 }
