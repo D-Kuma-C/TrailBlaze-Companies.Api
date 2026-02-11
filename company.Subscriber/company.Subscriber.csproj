@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\company.Infrastructure\company.Infrastructure.csproj" />
+    <ProjectReference Include="..\Company.API\company.Api.csproj" />
   </ItemGroup>
 
   <ItemGroup>
