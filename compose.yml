@@ -36,6 +36,16 @@ services:
         condition: service_healthy
     networks:
       - trailblaze_net
+ # redpandaconsole:
+  #  image: docker.redpanda.com/redpandadata/console:latest
+   # restart: always
+    #environment:
+     # KAFKA_BROKERS: kafka-server:9092
+      #KAFKA_TLS_ENABLED: "false"
+      #KAFKA_SASL_ENABLED: "false"
+      #KAFKA_SECURITY_PROTOCOL: PLAINTEXT
+    #ports:
+     # - "8080:8080"
     
   company-producer:
     container_name: company-eventDispatcher
@@ -64,8 +74,6 @@ services:
       ASPNETCORE_ENVIRONMENT: Development
     depends_on:
       company-db: 
-        condition: service_healthy
-      kafka-server:
         condition: service_healthy
     networks:
       - trailblaze_net   
