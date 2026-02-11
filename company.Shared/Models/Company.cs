@@ -64,13 +64,8 @@ public class Company
             Status = studentCompanyConnected.Status
         });
     }
-}
 
-public class CompanyStudent
-{
-    public Guid StudentId { get; set; }
-    public StudentCompanyConnected.EStatus Status { get; set; }
-    public void Apply(RequirementsCreated requirementsCreated)
+ public void Apply(RequirementsCreated requirementsCreated)
     {
 
 
@@ -127,4 +122,11 @@ public class CompanyStudent
         VatCode = companyPaymentInformationUpdated.VatCode;
         DateModified = DateTime.Now.ToString("G");
     }
+}
+
+public class CompanyStudent
+{
+    public Guid StudentId { get; set; }
+    public StudentCompanyConnected.EStatus Status { get; set; }
+   
 }
