@@ -34,7 +34,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\company.Shared\company.Shared.csproj" />
-    <ProjectReference Include="..\Company.API\company.Api.csproj" />
+    
   </ItemGroup>
 
 </Project>
