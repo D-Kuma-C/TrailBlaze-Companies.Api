@@ -10,12 +10,13 @@ COPY ["company.Infrastructure/company.Infrastructure.csproj", "company.Infrastru
 RUN dotnet restore "company.EventDispatcher/company.EventDispatcher.csproj"
 
 COPY . .
-WORKDIR /src/company.EventDispatcher
-RUN dotnet build "company.EventDispatcher.csproj" -c $BUILD_CONFIGURATION -o /app/build
+#WORKDIR /src/company.EventDispatcher
+RUN dotnet build "company.EventDispatcher/company.EventDispatcher.csproj" -c $BUILD_CONFIGURATION -o /app/build
+
 
 FROM build AS publish
 ARG BUILD_CONFIGURATION=Release
-RUN dotnet publish "company.EventDispatcher.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "company.EventDispatcher/company.EventDispatcher.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
 
 FROM base AS final
 WORKDIR /app

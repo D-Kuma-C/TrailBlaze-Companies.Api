@@ -65,17 +65,13 @@ namespace company.API.Services
         { 
             //uses the received id to delete a company from the database
             await using var session = _store.LightweightSession();
-            var company = await _querySession.LoadAsync<Company>(id);
+            
+            var company = await _querySession.LoadAsync<Company>(id); 
             if (company == null)
             {
                 throw new KeyNotFoundException($"Company with ID: {id} not found for deletion");
             }
-            var companyDeletedEvent = new CompanyDeleted
-            {
-                Id = id,
-                Name = company.Name,
-                CVR = company.CVR
-            };
+            session.Events.Append(id, new CompanyDeleted { Id = id, Name = company.Name, CVR = company.CVR });
             session.Events.ArchiveStream(id);
             session.HardDelete(company);
 

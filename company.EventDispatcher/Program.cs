@@ -5,12 +5,9 @@ using company.Shared.Dispatcher;
 using company.Shared.Events;
 using company.Shared.Extensions;
 using Dafda.Configuration;
-using Dafda.Consuming;
 using Microsoft.EntityFrameworkCore;
 using Serilog; 
-using JasperFx.Events.Projections;
-using company.Api.Projection;
-using Microsoft.Extensions.Options;
+
 
 
 internal class Program{

@@ -40,6 +40,25 @@ public class Program
             options.Connection(builder.Configuration.GetConnectionString("Marten")!);
             options.UseSystemTextJsonForSerialization();
             options.Projections.Add<CompanyProjection>(ProjectionLifecycle.Inline);
+            /*  options.Events.AddMaskingRuleForProtectedInformation<company.Shared.Events.CompanyPaymentinformationUpdated>(x =>
+            {
+                x.AccountNumber = "****";
+                x.IBAN = "****";
+                x.BIC = "****";
+                x.EAN = "****";
+                x.RegNumber = "****";
+                x.VatCode = "****";
+            });  */
+            options.Events.AddMaskingRuleForProtectedInformation<company.Shared.Events.CompanyDeleted>(x =>
+            {
+                x.CVR = "****";
+                x.IBAN = "****";
+                x.BIC = "****";
+                x.EAN = "****";
+                x.AccountNumber = "****";
+                x.RegNumber = "****";
+                x.VatCode = "****";
+            });
         });
 
         builder.Services.AddDbContext<CompanyDbContext>(options =>
