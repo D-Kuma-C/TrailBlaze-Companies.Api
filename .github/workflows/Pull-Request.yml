@@ -108,7 +108,7 @@ jobs:
                 files: TestResults/test-results.trx
                 check_name: Test Results
                 comment_mode: always
-                fail_on: test_failures
+                fail_on: nothing
               env:
                 GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -119,4 +119,4 @@ jobs:
                 name: Unit Test Results
                 path: 'TestResults/test-results.trx'
                 reporter: dotnet-trx
-                fail-on-error: false
+                fail-on-error: true
