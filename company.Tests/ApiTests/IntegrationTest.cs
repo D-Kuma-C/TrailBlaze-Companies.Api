@@ -175,9 +175,4 @@ public class IntegrationTest : IDisposable
         var content = await result.Content.ReadFromJsonAsync<JsonElement>();
         Assert.False(result.IsSuccessStatusCode);
     } 
-    [Fact] public async Task ShouldReturnfail()
-    {
-        int failint = 123;
-        Assert.False(failint == 123);
-    }
 }

@@ -118,5 +118,5 @@ jobs:
               with:
                 name: Unit Test Results
                 path: 'TestResults/test-results.trx'
-                reporter: dotnet-trx
+                reporter: dotnet-trx 
                 fail-on-error: true
