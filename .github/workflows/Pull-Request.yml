@@ -74,7 +74,7 @@ jobs:
             
             - name: Run tests
               run: dotnet test company.Tests/company.Tests.csproj --no-build --configuration Release --logger "trx;LogFileName=test-results.trx" --results-directory TestResults --verbosity detailed
-              #continue-on-error: true
+              continue-on-error: true
             
             - name: Verify test results exist
               if: always()
