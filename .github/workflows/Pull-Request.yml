@@ -108,7 +108,7 @@ jobs:
                 files: TestResults/test-results.trx
                 check_name: Test Results
                 comment_mode: always
-                fail_on: nothing
+                fail_on: error
               env:
                 GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
