@@ -174,5 +174,5 @@ public class IntegrationTest : IDisposable
         var result = await _fixture.DefaultHttpClient.GetAsync($"/Company/company/Get/{invalidId}");
         var content = await result.Content.ReadFromJsonAsync<JsonElement>();
         Assert.False(result.IsSuccessStatusCode);
-    }
+    } 
 }
