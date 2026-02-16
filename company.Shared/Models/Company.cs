@@ -116,6 +116,10 @@ public class Company
         AccountNumber = companyPaymentInformationUpdated.AccountNumber;
         VatCode = companyPaymentInformationUpdated.VatCode;
         DateModified = DateTime.Now.ToString("G");
+    } 
+    public void Apply(CompanyDeleted companyDeleted)
+    {
+        DateModified = DateTime.Now.ToString("G");
     }
 }
 
