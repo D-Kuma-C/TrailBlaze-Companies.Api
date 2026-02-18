@@ -10,6 +10,7 @@ using Marten;
 using static company.API.DTO.CompanyDTOs;
 using company.API.Services;
 using JasperFx.Core;
+using ImTools;
 
 namespace company.API.Services
 {
@@ -166,22 +167,51 @@ namespace company.API.Services
             return paymentInfoUpdateEvent;
         }
 
-        public async Task<RequirementsUpdated> UpdateCompanyRequirements(Guid id, CompanyDTOs.UpdateRequirementsRequest updateRequirementsRequest)
+        public async Task<RequirementsUpdated> UpdateCompanyRequirements(Guid id, UpdateRequirementsRequest updateRequirementsRequest)
         {
-             await using var session = _store.LightweightSession();
+            // List<Skills> incomingSkills = updateRequirementsRequest.Skills;
+            var incomingSkills = updateRequirementsRequest.Skills;
+    
+
+            await using var session = _store.LightweightSession(); 
             var company = await _querySession.LoadAsync<Company>(id);
+            var existingSkills = _querySession.Query<Skills>().ToList();
+            // Determine which skills are new by comparing incoming skills with existing skills
+            List<Skills> newSkills = incomingSkills
+            .Where(s => !existingSkills.Any(es => es.skillName == s.skillName)).ToList();
+            
+
+
             if (company == null)
             {
                  throw new KeyNotFoundException($"Company with ID: {id} not found for requirements update");
             }
             var requirementsUpdateEvent = new RequirementsUpdated
             {
-                Skills = updateRequirementsRequest.Skills,
+                Skills = incomingSkills,
                 Personality = updateRequirementsRequest.Personality,
                 work_style = updateRequirementsRequest.work_style
             };
+            foreach (var skill in newSkills)
+            {
+                if (!skill.skill_id.HasValue || skill.skill_id == Guid.Empty)
+                {
+                    skill.skill_id = Guid.NewGuid(); // or Guid.CreateVersion7() if you want
+                }
+            }
+            foreach (var item in requirementsUpdateEvent.Skills)
+            {
+                item.skill_id = Guid.NewGuid();
+            }
+
+
+            if (newSkills.Any())
+            {
+               session.StoreObjects(newSkills);
+            }
             session.Events.Append(id, requirementsUpdateEvent);
             _outboxRepository.AddOutboxMessage(new OutboxMessage(requirementsUpdateEvent));
+           // _outboxRepository.AddOutboxMessage(new OutboxMessage())
             await _outboxRepository.SaveChangesAsync();
             await session.SaveChangesAsync(); 
             return requirementsUpdateEvent;

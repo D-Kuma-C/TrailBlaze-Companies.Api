@@ -21,7 +21,7 @@ public class Company
     public string EAN { get; set; } = string.Empty; // European Article Number has a max length of 13 characters. example(5798 000 36 33 66)   
     public string VatCode { get; set; } = string.Empty; // vatcode example GB123456789 max length is 11 characters
     public string PreliminaryNotes { get; set; } = string.Empty; // notes associated with the company registration  
-    public List<StudentSkills> ParsedSkills { get; set; } = []; // the skills required for the student to have
+    public List<Skills> ParsedSkills { get; set; } = []; // the skills required for the student to have
     public List<CompanyRequirementsOfStudent> RequirementsOfStudent { get; set; } = [];
 
     public string AccountNumber { get; set; } = string.Empty; // bank account number has a length of 10 characters.
@@ -71,12 +71,6 @@ public class Company
         Personality = requirementsUpdated.Personality;
         ParsedSkills = requirementsUpdated.Skills;
         work_style = requirementsUpdated.work_style;
-        DateModified = DateTime.Now.ToString("G");
-    }
-
-    public void Apply(SkillsUpdated skillsUpdated)
-    {
-        ParsedSkills = skillsUpdated.Skills;
         DateModified = DateTime.Now.ToString("G");
     }
 

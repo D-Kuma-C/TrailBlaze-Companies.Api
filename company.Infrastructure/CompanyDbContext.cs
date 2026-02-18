@@ -20,6 +20,10 @@ public class CompanyDbContext : DbContext
             x.ToTable("outbox", "public").HasKey(c => c.Id);
             x.Property(e => e.Data)
             .HasColumnType("jsonb");
+        }); 
+        modelBuilder.Entity<Skills>(x =>
+        {
+            x.ToTable("skills", "public").HasKey(c => c.skill_id);
         });
     }
 }

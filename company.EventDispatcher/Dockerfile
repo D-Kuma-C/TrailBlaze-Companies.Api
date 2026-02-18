@@ -6,7 +6,7 @@ ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 COPY ["company.EventDispatcher/company.EventDispatcher.csproj", "company.EventDispatcher/"]
 COPY ["company.Shared/company.Shared.csproj", "company.Shared/"]
-COPY ["company.Infrastructure/company.Infrastructure.csproj", "company.Infrastructure/"]
+COPY ["company.Infrastructure/company.Infrastructure.csproj", "company.Infrastructure/"] 
 RUN dotnet restore "company.EventDispatcher/company.EventDispatcher.csproj"
 
 COPY . .

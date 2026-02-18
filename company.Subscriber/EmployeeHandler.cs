@@ -18,7 +18,7 @@ public class EmployeeHandler : IMessageHandler<StudentCompanyConnected>
         this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
-    public async Task Handle(StudentCompanyConnected message, MessageHandlerContext context)
+    public async Task Handle(StudentCompanyConnected message, MessageHandlerContext context, CancellationToken cancellationToken)
     {
         var company = await querySession.LoadAsync<Company>(message.CompanyId);
         if (company == null)
