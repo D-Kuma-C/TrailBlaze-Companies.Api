@@ -35,7 +35,7 @@ namespace company.API.DTO
          string VatCode
             );
         public record UpdateRequirementsRequest(
-          List<Skills> Skills,
+          List<SkillsUpdatedRequest> Skills,
          string Personality,
          string work_style
             );

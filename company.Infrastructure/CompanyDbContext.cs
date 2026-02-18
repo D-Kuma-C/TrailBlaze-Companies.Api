@@ -10,6 +10,7 @@ public class CompanyDbContext : DbContext
     }
 
     public DbSet<OutboxMessage> OutboxMessages { get; set; }
+    public DbSet<Skills> Skills { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

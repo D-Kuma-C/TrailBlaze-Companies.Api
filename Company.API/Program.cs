@@ -2,6 +2,7 @@ using company.API.Services;
 using company.Infrastructure;
 using company.Infrastructure.Projection;
 using company.Shared.Extensions;
+using company.Shared.Models;
 using JasperFx.Events.Projections;
 using Marten;
 using Microsoft.EntityFrameworkCore;
@@ -40,6 +41,7 @@ public class Program
             options.Connection(builder.Configuration.GetConnectionString("Marten")!);
             options.UseSystemTextJsonForSerialization();
             options.Projections.Add<CompanyProjection>(ProjectionLifecycle.Inline);
+            options.Schema.For<Skills>().Identity(x => x.skill_id);
         });
 
         builder.Services.AddDbContext<CompanyDbContext>(options =>

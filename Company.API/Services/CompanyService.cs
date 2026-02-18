@@ -26,16 +26,18 @@ namespace company.API.Services
     public class CompanyService : ICompanyServiceInterface
     {
         private readonly IDocumentStore _store;
-        private readonly IQuerySession _querySession; 
+        private readonly IQuerySession _querySession;
         private readonly ICompanyValidationService _companyValidationService;
         private readonly IOutboxRepository _outboxRepository;
+        private readonly CompanyDbContext _dbContext;
 
-        public CompanyService(IDocumentStore store, IQuerySession querySession, IOutboxRepository outboxRepository, ICompanyValidationService companyValidationService)
+        public CompanyService(IDocumentStore store, IQuerySession querySession, IOutboxRepository outboxRepository, ICompanyValidationService companyValidationService, CompanyDbContext dbContext)
         {
             _store = store ?? throw new ArgumentNullException(nameof(store));
             _querySession = querySession ?? throw new ArgumentNullException(nameof(querySession));
             _outboxRepository = outboxRepository ?? throw new ArgumentNullException(nameof(outboxRepository));
             _companyValidationService = companyValidationService ?? throw new ArgumentNullException(nameof(companyValidationService));
+            _dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
         }
         public async Task<CompanyCreated> CreateCompanyAsync(CompanyCreatedRequest companyCreatedRequest)
         { 
@@ -169,51 +171,42 @@ namespace company.API.Services
 
         public async Task<RequirementsUpdated> UpdateCompanyRequirements(Guid id, UpdateRequirementsRequest updateRequirementsRequest)
         {
-            // List<Skills> incomingSkills = updateRequirementsRequest.Skills;
-            var incomingSkills = updateRequirementsRequest.Skills;
-    
-
-            await using var session = _store.LightweightSession(); 
+            await using var session = _store.LightweightSession();
             var company = await _querySession.LoadAsync<Company>(id);
-            var existingSkills = _querySession.Query<Skills>().ToList();
-            // Determine which skills are new by comparing incoming skills with existing skills
-            List<Skills> newSkills = incomingSkills
-            .Where(s => !existingSkills.Any(es => es.skillName == s.skillName)).ToList();
-            
-
 
             if (company == null)
             {
-                 throw new KeyNotFoundException($"Company with ID: {id} not found for requirements update");
+                throw new KeyNotFoundException($"Company with ID: {id} not found for requirements update");
             }
+
+            var existingSkills = _dbContext.Skills.ToList();
+
+            var incomingSkills = updateRequirementsRequest.Skills.Select(s => new Skills
+            {
+                skill_id = Guid.NewGuid(),
+                skillName = s.skillName,
+                skill_group = s.skill_group
+            }).ToList();
+
+            List<Skills> newSkills = incomingSkills
+                .Where(s => !existingSkills.Any(es => es.skillName == s.skillName)).ToList();
+
             var requirementsUpdateEvent = new RequirementsUpdated
             {
                 Skills = incomingSkills,
                 Personality = updateRequirementsRequest.Personality,
                 work_style = updateRequirementsRequest.work_style
             };
-            foreach (var skill in newSkills)
-            {
-                if (!skill.skill_id.HasValue || skill.skill_id == Guid.Empty)
-                {
-                    skill.skill_id = Guid.NewGuid(); // or Guid.CreateVersion7() if you want
-                }
-            }
-            foreach (var item in requirementsUpdateEvent.Skills)
-            {
-                item.skill_id = Guid.NewGuid();
-            }
-
 
             if (newSkills.Any())
             {
-               session.StoreObjects(newSkills);
+                _dbContext.Skills.AddRange(newSkills);
             }
+
             session.Events.Append(id, requirementsUpdateEvent);
             _outboxRepository.AddOutboxMessage(new OutboxMessage(requirementsUpdateEvent));
-           // _outboxRepository.AddOutboxMessage(new OutboxMessage())
             await _outboxRepository.SaveChangesAsync();
-            await session.SaveChangesAsync(); 
+            await session.SaveChangesAsync();
             return requirementsUpdateEvent;
         }
     }

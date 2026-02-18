@@ -6,7 +6,7 @@ namespace company.Shared.Models
 {
     public class Skills
     {
-       public Guid? skill_id { get; set; } 
+       public Guid skill_id { get; set; }
        public string skillName { get; set; }
         public  skillGroup skill_group{ get; set; }
         public enum skillGroup
