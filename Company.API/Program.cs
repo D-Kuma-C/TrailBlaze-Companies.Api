@@ -40,7 +40,7 @@ public class Program
             options.Connection(builder.Configuration.GetConnectionString("Marten")!);
             options.UseSystemTextJsonForSerialization();
             options.Projections.Add<CompanyProjection>(ProjectionLifecycle.Inline);
-            options.Schema.For<Skills>().Identity(x => x.skill_id);
+            options.Schema.For<Skill>().Identity(x => x.SkillId);
         });
 
         builder.Services.AddDbContext<CompanyDbContext>(options =>

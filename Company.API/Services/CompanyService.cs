@@ -62,7 +62,10 @@ namespace company.API.Services
 
             _outboxRepository.AddOutboxMessage(new OutboxMessage(company));
             await _outboxRepository.SaveChangesAsync();
-
+            //outbox repository is used to save the event to the outbox table in the database, which will then be picked up by a
+            //background service and published to the message broker. This is done to ensure that the event is not lost if there is
+            //a failure in the process of publishing the event to the message broker. 
+            //only use the outbox repository if you intend to send a message.
             await session.SaveChangesAsync();
             return company;
         }
@@ -121,8 +124,6 @@ namespace company.API.Services
                 PreliminaryNotes = companyGeneralInformationUpdateRequest.PreliminaryNotes
             };
             session.Events.Append(id, companyGeneralInfoUpdateEvent);
-            _outboxRepository.AddOutboxMessage(new OutboxMessage(companyGeneralInfoUpdateEvent));
-            await _outboxRepository.SaveChangesAsync();
             await session.SaveChangesAsync(); 
             return companyGeneralInfoUpdateEvent;
             }
@@ -163,8 +164,9 @@ namespace company.API.Services
             };
 
             session.Events.Append(id, paymentInfoUpdateEvent);
-            _outboxRepository.AddOutboxMessage(new OutboxMessage(paymentInfoUpdateEvent));
-            await _outboxRepository.SaveChangesAsync();
+            //_outboxRepository.AddOutboxMessage(new OutboxMessage(paymentInfoUpdateEvent));
+            //await _outboxRepository.SaveChangesAsync(); 
+            // saved in case we need to do events with payment in the future.
             await session.SaveChangesAsync(); 
             return paymentInfoUpdateEvent;
         }
@@ -179,23 +181,23 @@ namespace company.API.Services
             {
                  throw new KeyNotFoundException($"Company with ID: {id} not found for requirements update");
             }
-            var incomingSkills = updateRequirementsRequest.Skills.Select(s => new Skills
+            var incomingSkills = updateRequirementsRequest.Skills.Select(s => new Skill
             {
-                skill_id = Guid.NewGuid(),
-                skillName = s.skillName,
-                skill_group = s.skill_group
+                SkillId = Guid.NewGuid(),
+                SkillName = s.SkillName,
+                SkillGroup = s.SkillGroup
             }).ToList();
             //takes the received skills and gives them a new id
 
-            var existingSkills = _dbContext.Skills.ToList();
+            var existingSkills = await _dbContext.Skills.ToListAsync();
 
             var existingSkillNames = new HashSet<String>(
-                existingSkills.Select(x => x.skillName),
+                existingSkills.Select(x => x.SkillName),
                 StringComparer.OrdinalIgnoreCase);
             //makes a hash set of all the skill names in the database and tells it to use the string comparer and for that string comparer to ignore the case of what it compares.
            
             var newSkills = incomingSkills
-            .Where(s => !existingSkillNames.Contains(s.skillName))
+            .Where(s => !existingSkillNames.Contains(s.SkillName))
             .ToList(); 
             //checks if there are any skills in incomingSkills that are NOT in existingSkillNames and puts the ones that are not in it into the list that becomes newSkills
             var requirementsUpdateEvent = new RequirementsUpdated
@@ -211,10 +213,24 @@ namespace company.API.Services
             {
                _dbContext.Skills.AddRange(newSkills);
             }
+            if (newSkills.Count > 0)
+            {
+                _dbContext.OutboxMessages.Add(new OutboxMessage(new StudentSkillsReceived
+                {
+                    Guid = id,
+                    Skills = newSkills.Select(s => new SkillDto
+                    {
+                        SkillGroup = s.SkillGroup,
+                        SkillId =s.SkillId,
+                        SkillName = s.SkillName,
+
+                    }).ToList()
+                }));
+                await _dbContext.SaveChangesAsync();
+            } 
+            
             session.Events.Append(id, requirementsUpdateEvent);
-            _outboxRepository.AddOutboxMessage(new OutboxMessage(requirementsUpdateEvent));
-           // _outboxRepository.AddOutboxMessage(new OutboxMessage())
-            await _outboxRepository.SaveChangesAsync();
+           // _outboxRepository.AddOutboxMessage(new OutboxMessage())         
             await session.SaveChangesAsync(); 
             return requirementsUpdateEvent;
         }

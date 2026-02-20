@@ -4,12 +4,12 @@ using System.Text;
 
 namespace company.Shared.Models
 {
-    public class Skills
+    public class Skill
     {
-       public Guid skill_id { get; set; } 
-       public string skillName { get; set; }
-        public  skillGroup skill_group{ get; set; }
-        public enum skillGroup
+       public Guid SkillId { get; set; } 
+       public string SkillName { get; set; }
+        public  SkillGroups SkillGroup{ get; set; }
+        public enum SkillGroups
         {
            Software,
            HR,

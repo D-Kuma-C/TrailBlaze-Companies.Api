@@ -10,7 +10,7 @@ public class CompanyDbContext : DbContext
     }
 
     public DbSet<OutboxMessage> OutboxMessages { get; set; }
-    public DbSet<Skills> Skills { get; set; }
+    public DbSet<Skill> Skills { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -22,9 +22,9 @@ public class CompanyDbContext : DbContext
             x.Property(e => e.Data)
             .HasColumnType("jsonb");
         }); 
-        modelBuilder.Entity<Skills>(x =>
+        modelBuilder.Entity<Skill>(x =>
         {
-            x.ToTable("skills", "public").HasKey(c => c.skill_id);
+            x.ToTable("skills", "public").HasKey(c => c.SkillId);
         });
     }
 }

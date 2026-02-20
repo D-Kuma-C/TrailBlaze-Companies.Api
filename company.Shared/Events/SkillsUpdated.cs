@@ -1,20 +1,21 @@
-﻿using System;
+﻿using company.Shared.Models;
+using System;
 using System.Collections.Generic;
 using System.Text;
+using static company.Shared.Models.Skill;
+
 
 namespace company.Shared.Events
 {
-    public class SkillsUpdated
+    public class StudentSkillsReceived
     {
         public Guid Guid { get; set; }
-        public string skillName { get; set; }
-        public skillGroup skill_group { get; set; }
-        public enum skillGroup
-        {
-            Software,
-            HR,
-            Sales,
-            Marketing,
-        }
+        public List<SkillDto> Skills { get; set; } = new();
+    }
+    public record SkillDto
+    {
+        public Guid SkillId { get; set; }
+        public string SkillName { get; set; } = string.Empty;
+        public SkillGroups SkillGroup { get; set; }
     }
 }

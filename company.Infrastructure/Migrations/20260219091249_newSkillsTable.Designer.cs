@@ -12,8 +12,8 @@ using company.Infrastructure;
 namespace company.Infrastructure.Migrations
 {
     [DbContext(typeof(CompanyDbContext))]
-    [Migration("20260217095016_SkillsTable")]
-    partial class SkillsTable
+    [Migration("20260219091249_newSkillsTable")]
+    partial class newSkillsTable
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -68,21 +68,21 @@ namespace company.Infrastructure.Migrations
 
             modelBuilder.Entity("company.Shared.Models.Skills", b =>
                 {
-                    b.Property<Guid>("skill_id")
+                    b.Property<Guid>("SkillId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("skill_id");
 
-                    b.Property<string>("skillName")
+                    b.Property<int>("SkillGroup")
+                        .HasColumnType("integer")
+                        .HasColumnName("skill_group");
+
+                    b.Property<string>("SkillName")
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("skill_name");
 
-                    b.Property<int>("skill_group")
-                        .HasColumnType("integer")
-                        .HasColumnName("skill_group");
-
-                    b.HasKey("skill_id")
+                    b.HasKey("SkillId")
                         .HasName("pk_skills");
 
                     b.ToTable("skills", "public");

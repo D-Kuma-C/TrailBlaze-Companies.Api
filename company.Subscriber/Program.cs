@@ -36,7 +36,8 @@ internal class Program
                 options.WithConfigurationSource(hostBuilderContext.Configuration);
                 options.WithEnvironmentStyle("COMPANY_KAFKA");
                 options.WithConfiguration("enable.auto.commit", "false");
-                options.WithGroupId("company-subscriber");
+                options.WithGroupId("company-subscriber"); 
+                options.RegisterMessageHandler<StudentSkillsReceived, SkillsHandler>("student-dev", "student_");
                 //options.WithBootstrapServers($"host.docker.internal:9093");
                 //options.WithConfiguration("security.protocol", "PLAINTEXT");
                 //options.WithConfiguration("sasl.mechanisms", "PLAIN");

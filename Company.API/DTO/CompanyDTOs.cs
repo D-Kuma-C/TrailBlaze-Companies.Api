@@ -1,10 +1,11 @@
+using company.Shared.Events;
+using company.Shared.Models;
+using Google.Protobuf.WellKnownTypes;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using company.Shared.Events;
-using company.Shared.Models;
-using static company.Shared.Models.Skills;
+using static company.Shared.Models.Skill;
 
 namespace company.API.DTO
 {
@@ -40,9 +41,14 @@ namespace company.API.DTO
          string work_style
             );
         public record SkillsUpdatedRequest(
-          string skillName,
-        skillGroup skill_group);
-       
-            
+          string SkillName,
+        SkillGroups SkillGroup);
+        //public record SkillDto
+        //{
+        //    public Guid SkillId { get; set; }
+        //    public string SkillName { get; set; } = string.Empty;
+        //    public  skillGroup skillGroup { get; set; }
+        //}
+
     } 
 }
