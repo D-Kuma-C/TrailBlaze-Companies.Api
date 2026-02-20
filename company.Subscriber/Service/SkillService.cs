@@ -1,7 +1,7 @@
 ﻿using company.Infrastructure;
 using company.Shared.Events;
 using company.Shared.Models;
-using Marten;
+using Microsoft.EntityFrameworkCore;
 
 namespace company.Subscriber.Service
 {

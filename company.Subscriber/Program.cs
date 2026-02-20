@@ -10,6 +10,7 @@ using Dafda.Configuration;
 using Dafda.Consuming;
 using JasperFx.Events.Projections;
 using Marten;
+using Microsoft.EntityFrameworkCore;
 using Serilog;
 
 
@@ -32,6 +33,10 @@ internal class Program
 
             });
             services.AddDbContext<CompanyDbContext>();
+            services.AddDbContext<CompanyDbContext>(options =>
+            {
+                options.UseNpgsql(hostBuilderContext.Configuration.GetConnectionString("Marten")!).UseSnakeCaseNamingConvention();
+            });
 
             services.AddConsumer(options =>
             {
@@ -41,7 +46,7 @@ internal class Program
                 options.WithEnvironmentStyle("COMPANY_KAFKA");
                 options.WithConfiguration("enable.auto.commit", "false");
                 options.WithGroupId("company-subscriber"); 
-                options.RegisterMessageHandler<StudentSkillsReceived, SkillsHandler>("student-dev", "student_skills_sent");
+                options.RegisterMessageHandler<StudentSkillsReceived, SkillsHandler>("student-dev", "student_skills_recieved");
                 //options.WithBootstrapServers($"host.docker.internal:9093");
                 //options.WithConfiguration("security.protocol", "PLAINTEXT");
                 //options.WithConfiguration("sasl.mechanisms", "PLAIN");
