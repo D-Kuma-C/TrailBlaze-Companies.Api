@@ -19,7 +19,7 @@ namespace company.Subscriber
         public async Task Handle(StudentSkillsReceived message, MessageHandlerContext context)
         {
             _logger.LogInformation($"Handling SkillsAdded event with {message.Skills.Count} skills");
-            await _skillService.SendCompanySkillsAsync(message.Skills);
+            await _skillService.AddReceivedStudentSkillsAsync(message.Skills);
         }
 
         public Task Handle(StudentSkillsReceived message, MessageHandlerContext context, CancellationToken cancellationToken)

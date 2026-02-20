@@ -189,7 +189,7 @@ namespace company.API.Services
             }).ToList();
             //takes the received skills and gives them a new id
 
-            var existingSkills = await _dbContext.Skills.ToListAsync();
+            var existingSkills =  _dbContext.Skills.ToList();
 
             var existingSkillNames = new HashSet<String>(
                 existingSkills.Select(x => x.SkillName),
@@ -215,7 +215,7 @@ namespace company.API.Services
             }
             if (newSkills.Count > 0)
             {
-                _dbContext.OutboxMessages.Add(new OutboxMessage(new StudentSkillsReceived
+                _dbContext.OutboxMessages.Add(new OutboxMessage(new SkillsUpdated
                 {
                     Guid = id,
                     Skills = newSkills.Select(s => new SkillDto

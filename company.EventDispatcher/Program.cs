@@ -31,7 +31,7 @@ private static async Task Main(string[] args)
                 options.WithBootstrapServers("host.docker.internal:9093");
                 options.WithConfiguration("security.protocol", "PLAINTEXT");
                 options.Register<CompanyCreated>("company-dev", "company-created", x => x.Id.ToString());
-                options.Register<CompanySkillsSent>("company-dev", "company_skills_recieved", x => Guid.NewGuid().ToString()); 
+                options.Register<SkillsUpdated>("company-dev", "company_skills_recieved", x => Guid.NewGuid().ToString()); 
                
             });
         }).UseSerilog().UseEnvironment("Development");

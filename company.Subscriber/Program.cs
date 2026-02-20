@@ -1,9 +1,11 @@
 
+using company.Infrastructure;
 using company.Infrastructure.Projection;
 using company.Shared;
 using company.Shared.Events;
 using company.Shared.Extensions;
 using company.Subscriber;
+using company.Subscriber.Service;
 using Dafda.Configuration;
 using Dafda.Consuming;
 using JasperFx.Events.Projections;
@@ -18,7 +20,8 @@ internal class Program
         var builder = Host.CreateDefaultBuilder([]).ConfigureServices((hostBuilderContext, services) =>
         {
             services.BootstrapApplication(Settings.companySubscriberName);
-
+            services.AddScoped<SkillService>();
+            services.AddScoped<SkillsHandler>();
             services.AddSingleton<NoOpHandler>();
             services.AddMarten(options =>
             {
@@ -28,6 +31,7 @@ internal class Program
                 options.Projections.Add<CompanyProjection>(ProjectionLifecycle.Inline);
 
             });
+            services.AddDbContext<CompanyDbContext>();
 
             services.AddConsumer(options =>
             {
