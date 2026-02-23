@@ -63,7 +63,7 @@ namespace company.Infrastructure.Migrations
                     b.ToTable("outbox", "public");
                 });
 
-            modelBuilder.Entity("company.Shared.Models.Skills", b =>
+            modelBuilder.Entity("company.Shared.Models.Skill", b =>
                 {
                     b.Property<Guid>("SkillId")
                         .ValueGeneratedOnAdd()
