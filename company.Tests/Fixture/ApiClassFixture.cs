@@ -1,24 +1,29 @@
 ﻿using company.Infrastructure;
+using JasperFx;
 using Marten;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Testcontainers.PostgreSql;
 
 namespace company.Tests.Fixture
 {
     [CollectionDefinition("integration")]
     public class ApiKeyCollection : ICollectionFixture<ApiClassFixture>
     {
-        // This class is used to define a collection fixture for the API tests.
-        // It allows sharing the same instance of ApiClassFixture across multiple test classes.
     }
 
-    public class ApiClassFixture : IDisposable
+    public class ApiClassFixture : IAsyncLifetime
     {
         public IServiceScope Scope { get; set; }
         public IDocumentStore Store { get; set; }
         public IQuerySession QuerySession { get; set; }
         public WebApplicationFactory<Program> WebApplicationFactory { get; set; }
+        
+        private PostgreSqlContainer _container;
+
         public HttpClient DefaultHttpClient
         {
             get
@@ -30,7 +35,7 @@ namespace company.Tests.Fixture
 
         private HttpClient? _defaultHttpClient;
 
-        public HttpClient AuthHttpClient // Is to when we have authentication
+        public HttpClient AuthHttpClient
         {
             get
             {
@@ -45,22 +50,78 @@ namespace company.Tests.Fixture
 
         private HttpClient? _authHttpClient;
 
-        public ApiClassFixture()
+        public async Task InitializeAsync()
         {
-            WebApplicationFactory = new WebApplicationFactory<Program>();
+            _container = new PostgreSqlBuilder()
+                .WithDatabase("company")
+                .WithUsername("postgres")
+                .WithPassword("password")
+                .Build();
+
+            await _container.StartAsync();
+
+            var connectionString = _container.GetConnectionString();
+
+            WebApplicationFactory = new WebApplicationFactory<Program>()
+                .WithWebHostBuilder(builder =>
+                {
+                    builder.UseEnvironment("Testing");
+
+                    builder.ConfigureServices(services =>
+                    {
+                        // Remove existing DbContext registration
+                        var dbContextDescriptor = services
+                            .SingleOrDefault(d => d.ServiceType == typeof(DbContextOptions<CompanyDbContext>));
+
+                        if (dbContextDescriptor != null)
+                            services.Remove(dbContextDescriptor);
+                        
+                        // Re-register DbContext with Testcontainer connection string
+                        services.AddDbContext<CompanyDbContext>(options =>
+                        {
+                            options.UseNpgsql(connectionString)
+                                   .UseSnakeCaseNamingConvention();
+                            Console.WriteLine(connectionString);
+                        });
+
+
+
+                    });
+            
+        }
+                
+           
+                ); 
             Scope = WebApplicationFactory.Services.CreateScope();
             Store = Scope.ServiceProvider.GetRequiredService<IDocumentStore>();
             QuerySession = Scope.ServiceProvider.GetRequiredService<IQuerySession>();
-
-            // Apply EF Core migrations to create the outbox table
-            var dbContext = Scope.ServiceProvider.GetRequiredService<CompanyDbContext>();
-            dbContext.Database.Migrate();
+            using (var scope = WebApplicationFactory.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<CompanyDbContext>();
+                await db.Database.MigrateAsync();
+            }
         }
-
-        public void Dispose()
+                    
+                    
+        public async Task DisposeAsync()
         {
-            WebApplicationFactory.Dispose();
-            Scope.Dispose();
+            await Store.Advanced.Clean.DeleteAllEventDataAsync();
+            await Store.Advanced.Clean.DeleteAllDocumentsAsync();
+            
+            if (Scope != null)
+            {
+                Scope.Dispose();
+            }
+            
+            if (WebApplicationFactory != null)
+            {
+                await WebApplicationFactory.DisposeAsync();
+            }
+            
+            if (_container != null)
+            {
+                await _container.StopAsync();
+            }
         }
     }
 }
