@@ -101,7 +101,7 @@ namespace company.API.Services
 
         public async Task<CompanyGeneralInformationUpdate> UpdateCompanyGeneralInformationAsync(Guid id, CompanyGeneralInformationUpdateRequest companyGeneralInformationUpdateRequest)
         { 
-            //this method updates the generalinformation of the Company. To update requirements or paymentinformation use another method.
+            //this method updates the generalinformation of the Company. To update requirements use the UpdateCompanyRequirements for paymentinformation use UpdateCompanyPaymentInformation method.
              await using var session = _store.LightweightSession();
             var company = await _querySession.LoadAsync<Company>(id);
             if (company == null)
@@ -130,7 +130,10 @@ namespace company.API.Services
 
         public async Task<CompanyPaymentinformationUpdated> UpdateCompanyPaymentInformation(Guid id, UpdateCompanyPaymentinformationRequest updateCompanyPaymentinformationRequest)
         {
-             await using var session = _store.LightweightSession();
+            //this method updates the payment information of the Company. To update requirements or general information use another method.
+            //it also validates the provided payment information using the company validation service before updating it.
+            //If the provided payment information is not valid, it will throw an exception and not update the payment information.
+            await using var session = _store.LightweightSession();
             var company = await _querySession.LoadAsync<Company>(id);
             if (company == null)
             {
@@ -173,6 +176,7 @@ namespace company.API.Services
 
         public async Task<RequirementsUpdated> UpdateCompanyRequirements(Guid id, UpdateRequirementsRequest updateRequirementsRequest)
         {
+            //this method updates the requirements the Company has of studdents.
             await using var session = _store.LightweightSession(); 
             var company = await _querySession.LoadAsync<Company>(id);
             
