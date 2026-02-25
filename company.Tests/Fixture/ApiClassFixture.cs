@@ -4,7 +4,6 @@ using Marten;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Testcontainers.PostgreSql;
 
@@ -66,32 +65,8 @@ namespace company.Tests.Fixture
                 .WithWebHostBuilder(builder =>
                 {
                     builder.UseEnvironment("Testing");
-
-                    builder.ConfigureServices(services =>
-                    {
-                        // Remove existing DbContext registration
-                        var dbContextDescriptor = services
-                            .SingleOrDefault(d => d.ServiceType == typeof(DbContextOptions<CompanyDbContext>));
-
-                        if (dbContextDescriptor != null)
-                            services.Remove(dbContextDescriptor);
-                        
-                        // Re-register DbContext with Testcontainer connection string
-                        services.AddDbContext<CompanyDbContext>(options =>
-                        {
-                            options.UseNpgsql(connectionString)
-                                   .UseSnakeCaseNamingConvention();
-                            Console.WriteLine(connectionString);
-                        });
-
-
-
-                    });
-            
-        }
-                
-           
-                ); 
+                    builder.UseSetting("ConnectionStrings:Marten", connectionString);
+                }); 
             Scope = WebApplicationFactory.Services.CreateScope();
             Store = Scope.ServiceProvider.GetRequiredService<IDocumentStore>();
             QuerySession = Scope.ServiceProvider.GetRequiredService<IQuerySession>();
