@@ -45,16 +45,38 @@ namespace company.Tests.Fixture
 
         private HttpClient? _authHttpClient;
 
-        public ApiClassFixture()
+        public ApiClassFixture(string? connectionStringOverride = null)
         {
-            WebApplicationFactory = new WebApplicationFactory<Program>();
+            // When using a test container, run EF Core migrations BEFORE the host starts.
+            // Marten's AutoCreate.All runs at host startup and can create schema objects that
+            // overlap with EF Core migrations (e.g. "outbox"), causing a 42P07 conflict.
+            // Running migrations first ensures EF Core owns those tables before Marten initialises.
+            if (connectionStringOverride != null)
+            {
+                var dbOptions = new DbContextOptionsBuilder<CompanyDbContext>()
+                    .UseNpgsql(connectionStringOverride)
+                    .UseSnakeCaseNamingConvention()
+                    .Options;
+                using var tempContext = new CompanyDbContext(dbOptions);
+                tempContext.Database.Migrate();
+            }
+
+            WebApplicationFactory = new WebApplicationFactory<Program>()
+                .WithWebHostBuilder(builder =>
+                {
+                    if (connectionStringOverride != null)
+                        builder.UseSetting("ConnectionStrings:Marten", connectionStringOverride);
+                });
             Scope = WebApplicationFactory.Services.CreateScope();
             Store = Scope.ServiceProvider.GetRequiredService<IDocumentStore>();
             QuerySession = Scope.ServiceProvider.GetRequiredService<IQuerySession>();
 
-            // Apply EF Core migrations to create the outbox table
-            var dbContext = Scope.ServiceProvider.GetRequiredService<CompanyDbContext>();
-            dbContext.Database.Migrate();
+            // For the real DB (no override), migrate after the host starts as before
+            if (connectionStringOverride == null)
+            {
+                var dbContext = Scope.ServiceProvider.GetRequiredService<CompanyDbContext>();
+                dbContext.Database.Migrate();
+            }
         }
 
         public void Dispose()
