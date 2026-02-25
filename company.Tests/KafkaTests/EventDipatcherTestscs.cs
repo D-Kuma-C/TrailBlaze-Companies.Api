@@ -1,5 +1,6 @@
 using company.Infrastructure;
 using company.Shared.Events;
+using company.Shared.Models;
 using company.Tests.Fixture;
 using Confluent.Kafka;
 using Confluent.Kafka.Admin;
@@ -58,6 +59,85 @@ namespace company.Tests.KafkaTests
         {
             _fixture.Dispose();
             await Task.WhenAll(_kafka.DisposeAsync().AsTask(), _postgres.DisposeAsync().AsTask());
+        }
+
+        [Fact]
+        public async Task Should_Publish_SkillsUpdated_To_Kafka_When_New_Requirements_Set()
+        {
+            // Arrange
+            using var consumer = new ConsumerBuilder<string, string>(new ConsumerConfig
+            {
+                BootstrapServers = _kafka.GetBootstrapAddress(),
+                GroupId = "test-req-consumer-group",
+                AutoOffsetReset = AutoOffsetReset.Earliest
+            }).Build();
+            consumer.Subscribe("company-dev");
+
+            // Create a company so we have a valid ID to update requirements on
+            var createRequest = new CompanyCreatedRequest(
+                name: "Req Test Company",
+                CVR: "87654321",
+                Status: CompanyCreated.CompanyStatus.Interesseret,
+                contact_name: "Jane Doe",
+                contract_email: "req@test.com",
+                contract_phone: "87654321",
+                street: "Req Street 1",
+                city: "Req City",
+                Preliminarynotes: "req notes",
+                zip: 5678
+            );
+            var createResponse = await _fixture.DefaultHttpClient.PutAsJsonAsync("/Company/company", createRequest);
+            createResponse.EnsureSuccessStatusCode();
+            var created = await createResponse.Content.ReadFromJsonAsync<CompanyCreated>();
+
+            // Drain the CompanyCreated outbox message so only the SkillsUpdated one remains
+            var outboxRepo = _fixture.Scope.ServiceProvider.GetRequiredService<IOutboxRepository>();
+            using var drainProducer = new ProducerBuilder<string, string>(new ProducerConfig
+            {
+                BootstrapServers = _kafka.GetBootstrapAddress()
+            }).Build();
+            foreach (var msg in await outboxRepo.GetUndispatchedItems())
+            {
+                await drainProducer.ProduceAsync("company-dev", new Message<string, string>
+                {
+                    Key = msg.Id.ToString(),
+                    Value = msg.Data
+                });
+                msg.Dispatched = true;
+                await outboxRepo.SaveChangesAsync();
+            }
+
+            // Act — update requirements with a brand-new skill (DB is empty so it will be treated as new)
+            var requirementsRequest = new UpdateRequirementsRequest(
+                Skills: [new SkillsUpdatedRequest("C#", Skill.SkillGroups.Software)],
+                Personality: "Analytical",
+                work_style: "Remote"
+            );
+            var reqResponse = await _fixture.DefaultHttpClient.PutAsJsonAsync(
+                $"/Company/company/update/requirements/{created!.Id}", requirementsRequest);
+            reqResponse.EnsureSuccessStatusCode();
+
+            // Dispatch the SkillsUpdated outbox message to the test Kafka
+            using var producer = new ProducerBuilder<string, string>(new ProducerConfig
+            {
+                BootstrapServers = _kafka.GetBootstrapAddress()
+            }).Build();
+            foreach (var msg in await outboxRepo.GetUndispatchedItems())
+            {
+                await producer.ProduceAsync("company-dev", new Message<string, string>
+                {
+                    Key = msg.Id.ToString(),
+                    Value = msg.Data
+                });
+                msg.Dispatched = true;
+                await outboxRepo.SaveChangesAsync();
+            }
+
+            // Assert — the SkillsUpdated message arrives within 15 seconds
+            var kafkaMessage = consumer.Consume(TimeSpan.FromSeconds(15));
+
+            Assert.NotNull(kafkaMessage);
+            Assert.Contains("C#", kafkaMessage.Message.Value);
         }
 
         [Fact]
