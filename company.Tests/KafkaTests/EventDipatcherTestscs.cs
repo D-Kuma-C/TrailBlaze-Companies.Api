@@ -2,6 +2,7 @@ using company.Infrastructure;
 using company.Shared.Events;
 using company.Tests.Fixture;
 using Confluent.Kafka;
+using Confluent.Kafka.Admin;
 using Microsoft.Extensions.DependencyInjection;
 using System.Net.Http.Json;
 using Testcontainers.Kafka;
@@ -36,6 +37,18 @@ namespace company.Tests.KafkaTests
         {
             // Start both containers in parallel
             await Task.WhenAll(_kafka.StartAsync(), _postgres.StartAsync());
+
+            // Pre-create the topic so consumers never hit "Unknown topic or partition"
+            using var adminClient = new AdminClientBuilder(new AdminClientConfig
+            {
+                BootstrapServers = _kafka.GetBootstrapAddress()
+            }).Build();
+            await adminClient.CreateTopicsAsync([new TopicSpecification
+            {
+                Name = "company-dev",
+                NumPartitions = 1,
+                ReplicationFactor = 1
+            }]);
 
             // Pass the test DB connection string so the API never touches the real DB
             _fixture = new ApiClassFixture(_postgres.GetConnectionString());
