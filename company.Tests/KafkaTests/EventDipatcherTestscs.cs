@@ -133,11 +133,22 @@ namespace company.Tests.KafkaTests
                 await outboxRepo.SaveChangesAsync();
             }
 
-            // Assert — the SkillsUpdated message arrives within 15 seconds
-            var kafkaMessage = consumer.Consume(TimeSpan.FromSeconds(15));
+            // Assert — drain messages until we find the SkillsUpdated one (CompanyCreated
+            // is also on the topic at an earlier offset and will be consumed first)
+            var deadline = DateTime.UtcNow.AddSeconds(15);
+            ConsumeResult<string, string>? skillsMessage = null;
+            while (DateTime.UtcNow < deadline)
+            {
+                var result = consumer.Consume(TimeSpan.FromSeconds(2));
+                if (result?.Message.Value.Contains("C#") == true)
+                {
+                    skillsMessage = result;
+                    break;
+                }
+            }
 
-            Assert.NotNull(kafkaMessage);
-            Assert.Contains("C#", kafkaMessage.Message.Value);
+            Assert.NotNull(skillsMessage);
+            Assert.Contains("C#", skillsMessage!.Message.Value);
         }
 
         [Fact]
