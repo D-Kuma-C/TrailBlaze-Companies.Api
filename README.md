@@ -93,4 +93,5 @@ GitHub Actions pipeline (`.github/workflows/Pull-Request.yml`) runs on push to `
 4. Run tests and publish results to the PR 
 
 ## Access Scalar
-can be done easily while Traefik is running through: http://localhost/company/scalar/
+can be done easily while Traefik is running through: http://localhost/company/scalar/ 
+if there is trouble with updating the database via Database-update specifically if you get this error: Unable to create a 'DbContext' of type 'CompanyDbContext'. The exception 'Could not load file or assembly 'C:\Users\The Holocron\source\repos\TrailBlaze-Companies.Api\Company.API\Company.API\bin\Debug\net10.0\company.Shared.dll'. En politik for programkontrol har blokeret denne fil. (0x800711C7)' was thrown while attempting to create an instance. For the different patterns supported at design time, see https://go.microsoft.com/fwlink/?linkid=851728 it is because the company.shared dll needs to be unblocked.
