@@ -1,14 +1,27 @@
-
 name: trailblaze-company-service
 services:
-  company-db: # Hostname for the database
+  traefik:
+    image: traefik:latest
+    volumes:
+      - ./traefik.yml:/etc/traefik/traefik.yml:ro
+    container_name: traefik
+    ports:
+    - "80:80"
+    - "8080:8080"
+    restart: unless-stopped
+    networks:
+    - trailblaze_net
+
+  
+
+  company-db:
     image: postgres:latest
     container_name: company-db
     restart: always
     environment:
-      POSTGRES_USER: postgres # Brug den rigtige bruger
-      POSTGRES_PASSWORD: 1235 # Brug den rigtige adgangskode
-      POSTGRES_DB: company_db # maintenance database
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 1235
+      POSTGRES_DB: company_db
     ports:
       - 1235:5432
     volumes:
@@ -24,7 +37,7 @@ services:
   company-backend:
     container_name: company-api
     restart: unless-stopped
-    build: 
+    build:
       context: .
       dockerfile: Company.API/Dockerfile
     ports:
@@ -34,28 +47,24 @@ services:
     depends_on:
       company-db:
         condition: service_healthy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.company.rule=PathPrefix(`/company`)"
+      - "traefik.http.routers.company.entrypoints=web"
+      - "traefik.http.routers.company.middlewares=company-strip"
+      - "traefik.http.middlewares.company-strip.stripprefix.prefixes=/company"
+      - "traefik.http.services.company.loadbalancer.server.port=8080"
     networks:
       - trailblaze_net
- # redpandaconsole:
-  #  image: docker.redpanda.com/redpandadata/console:latest
-   # restart: always
-    #environment:
-     # KAFKA_BROKERS: kafka-server:9092
-      #KAFKA_TLS_ENABLED: "false"
-      #KAFKA_SASL_ENABLED: "false"
-      #KAFKA_SECURITY_PROTOCOL: PLAINTEXT
-    #ports:
-     # - "8080:8080"
-    
+
   company-producer:
     container_name: company-eventDispatcher
     restart: unless-stopped
-    build: 
+    build:
       context: .
       dockerfile: company.EventDispatcher/Dockerfile
     environment:
       ASPNETCORE_ENVIRONMENT: Development
-      #KAFKA_BOOTSTRAP: kafka-server:9092
     depends_on:
       company-db:
         condition: service_healthy
@@ -65,7 +74,7 @@ services:
   company-subscriber:
     container_name: company-subscriber
     restart: unless-stopped
-    build: 
+    build:
       context: .
       dockerfile: company.Subscriber/Dockerfile
       args:
@@ -73,10 +82,10 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
     depends_on:
-      company-db: 
+      company-db:
         condition: service_healthy
     networks:
-      - trailblaze_net   
+      - trailblaze_net
 
 volumes:
   companyDbData:

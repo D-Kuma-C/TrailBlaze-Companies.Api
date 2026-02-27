@@ -1,0 +1,16 @@
+log:
+  level: DEBUG
+
+api:
+  dashboard: true
+  insecure: true
+
+providers:
+  docker:
+    endpoint: "tcp://host.docker.internal:2375"
+    exposedByDefault: false
+    network: trailblaze_net
+
+entryPoints:
+  web:
+    address: ":80"

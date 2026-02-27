@@ -90,4 +90,7 @@ GitHub Actions pipeline (`.github/workflows/Pull-Request.yml`) runs on push to `
 1. Restore & build
 2. Start Docker Compose services
 3. Apply EF Core migrations
-4. Run tests and publish results to the PR
+4. Run tests and publish results to the PR 
+
+## Access Scalar
+can be done easily while Traefik is running through: http://localhost/company/scalar/
