@@ -13,7 +13,6 @@ public class Program
     private static void Main(string[] args)
     {
         WebApplication app = CreateWebBuilder(args);
-
         app.Run();
     }
 
@@ -49,12 +48,16 @@ public class Program
         });
 
         var app = builder.Build();
-
+        
+        app.UseRouting();
         // Configure the HTTP request pipeline.
         if (app.Environment.IsDevelopment())
         {
             app.MapOpenApi();
-            app.MapScalarApiReference();
+            app.MapScalarApiReference(options =>
+{
+            options.Servers = new[] { new ScalarServer("http://localhost/company") };
+});
         }
 
         if (!app.Environment.IsDevelopment())
