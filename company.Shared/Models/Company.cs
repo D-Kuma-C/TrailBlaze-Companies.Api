@@ -58,10 +58,17 @@ public class Company
 
     public void Apply(StudentCompanyConnected studentCompanyConnected)
     {
-        Students.Add(new CompanyStudent
+        if (Students.Any(s => s.StudentId == studentCompanyConnected.StudentId))
         {
+            var existingStudent = Students.First(s => s.StudentId == studentCompanyConnected.StudentId);
+            existingStudent.Status = studentCompanyConnected.Status;
+        }
+        else
+
+            Students.Add(new CompanyStudent
+        { 
             StudentId = studentCompanyConnected.StudentId,
-            Status = studentCompanyConnected.Status
+            Status = studentCompanyConnected.Status 
         });
     }
     
@@ -115,6 +122,10 @@ public class Company
         RegNumber = companyPaymentInformationUpdated.RegNumber;
         AccountNumber = companyPaymentInformationUpdated.AccountNumber;
         VatCode = companyPaymentInformationUpdated.VatCode;
+        DateModified = DateTime.Now.ToString("G");
+    } 
+    public void Apply(CompanyDeleted companyDeleted)
+    {
         DateModified = DateTime.Now.ToString("G");
     }
 }
