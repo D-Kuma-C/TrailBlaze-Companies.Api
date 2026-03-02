@@ -10,6 +10,7 @@ public class CompanyDbContext : DbContext
     }
 
     public DbSet<OutboxMessage> OutboxMessages { get; set; }
+    public DbSet<Skill> Skills { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -20,6 +21,11 @@ public class CompanyDbContext : DbContext
             x.ToTable("outbox", "public").HasKey(c => c.Id);
             x.Property(e => e.Data)
             .HasColumnType("jsonb");
+        }); 
+        modelBuilder.Entity<Skill>(x =>
+        {
+            x.ToTable("skills", "public").HasKey(c => c.SkillId);
         });
     }
+    //when making for example a new table make sure to add it here and also create a new migration and update the database to reflect the changes in the database. Might also be a good idea to delete the old snapshot before migratiion.
 }

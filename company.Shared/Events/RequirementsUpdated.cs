@@ -6,7 +6,7 @@ namespace company.Shared.Events
     {
         public Guid Id { get; set; }
         public string Personality { get; set; } = string.Empty; // the personality traits desired in a student 
-        public List<StudentSkills> Skills { get; set; } = new List<StudentSkills>(); // the skills required for the student to have 
+        public List<Skill> Skills { get; set; } // the skills required for the student to have 
 
         public string work_style { get; set; } = string.Empty;
     }

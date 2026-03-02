@@ -1,15 +1,17 @@
+using company.Shared.Events;
+using company.Shared.Models;
+using Google.Protobuf.WellKnownTypes;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using company.Shared.Events;
-using company.Shared.Models;
+using static company.Shared.Models.Skill;
 
 namespace company.API.DTO
 {
     public class CompanyDTOs
     {
-         public record CompanyCreatedRequest(string name, string CVR, CompanyCreated.CompanyStatus Status, string contact_name, string contract_email, string contract_phone, string street, string city, ushort zip, string Preliminarynotes);
+        public record CompanyCreatedRequest(string name, string CVR, CompanyCreated.CompanyStatus Status, string contact_name, string contract_email, string contract_phone, string street, string city, ushort zip, string Preliminarynotes);
         public record CompanyGeneralInformationUpdateRequest(
             string Name,
             string CVR,
@@ -32,14 +34,21 @@ namespace company.API.DTO
          string AccountNumber,
          string RegNumber,
          string VatCode
-            ); 
+            );
         public record UpdateRequirementsRequest(
-          List<StudentSkills> Skills,
+          List<SkillsUpdatedRequest> Skills,
          string Personality,
          string work_style
-            ); 
+            );
         public record SkillsUpdatedRequest(
-          List<StudentSkills> Skills
-            ); 
-    }
+          string SkillName,
+        SkillGroups SkillGroup);
+        //public record SkillDto
+        //{
+        //    public Guid SkillId { get; set; }
+        //    public string SkillName { get; set; } = string.Empty;
+        //    public  skillGroup skillGroup { get; set; }
+        //}
+
+    } 
 }
