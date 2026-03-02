@@ -183,13 +183,13 @@ namespace company.API.Services
             }
             var incomingSkills = updateRequirementsRequest.Skills.Select(s => new Skill
             {
-                SkillId = Guid.NewGuid(),
+                SkillId = Guid.CreateVersion7(),
                 SkillName = s.SkillName,
                 SkillGroup = s.SkillGroup
             }).ToList();
             //takes the received skills and gives them a new id
 
-            var existingSkills =  _dbContext.Skills.ToList();
+            var existingSkills = await _dbContext.Skills.ToListAsync();
 
             var existingSkillNames = new HashSet<String>(
                 existingSkills.Select(x => x.SkillName),
