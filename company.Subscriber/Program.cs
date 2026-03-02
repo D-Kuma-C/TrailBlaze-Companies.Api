@@ -47,6 +47,7 @@ internal class Program
                 options.WithConfiguration("enable.auto.commit", "false");
                 options.WithGroupId("company-subscriber"); 
                 options.RegisterMessageHandler<StudentSkillsReceived, SkillsHandler>("student-dev", "student_skills_recieved");
+                // when trying to consume from topics from student make sure the topic has the same name as in student project same goes for Employee
                 //options.WithBootstrapServers($"host.docker.internal:9093");
                 //options.WithConfiguration("security.protocol", "PLAINTEXT");
                 //options.WithConfiguration("sasl.mechanisms", "PLAIN");
@@ -57,7 +58,8 @@ internal class Program
 
                 options.WithUnconfiguredMessageHandlingStrategy<UseNoOpHandler>();
 
-                options.RegisterMessageHandler<StudentCompanyConnected, EmployeeHandler>("employee-dev", "student_company_connected");
+                options.RegisterMessageHandler<StudentCompanyConnected, EmployeeHandler>("employee-dev", "student_company_connected"); 
+                
             });
         }).UseSerilog()
         .UseEnvironment("Development"); // Change so when pushed to production it uses Production environment

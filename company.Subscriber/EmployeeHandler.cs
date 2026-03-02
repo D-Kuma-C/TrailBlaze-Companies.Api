@@ -24,29 +24,13 @@ public class EmployeeHandler : IMessageHandler<StudentCompanyConnected>
         if (company == null)
         {
             throw new Exception($"Company with id {message.CompanyId} not found");
+        } 
+        var student = company.Students.FirstOrDefault(s => s.StudentId == message.StudentId);
+        if (student != null)
+        {
+         student.Status = message.Status;   
         }
         logger.LogInformation($"Handling StudentCompanyConnected event for CompanyId: {message.CompanyId}");
-        using var session = documentStore.LightweightSession();
-        session.Events.Append(message.CompanyId, message);
-        await session.SaveChangesAsync();
-    }
-    public async Task HandleRemovalofStudentFromCompany(StudentCompanyConnected message, MessageHandlerContext context)
-    {
-        
-        var company = await querySession.LoadAsync<Company>(message.CompanyId); 
-       var student = company.Students.FirstOrDefault(s => s.StudentId == message.StudentId);
-        if (student == null)        {
-            throw new Exception($"Student with id {message.StudentId} not found in company with id {message.CompanyId}");
-        } 
-        
-        if (company == null)
-        {
-            throw new Exception($"Company with id {message.CompanyId} not found");
-        } 
-        student.Status = StudentCompanyConnected.EStatus.ExEmployee;
-        
-
-        logger.LogInformation($"Handling StudentCompanyConnected event for CompanyId: {message.CompanyId} Changing status of student with id {message.StudentId} to {student.Status}");
         using var session = documentStore.LightweightSession();
         session.Events.Append(message.CompanyId, message);
         await session.SaveChangesAsync();
