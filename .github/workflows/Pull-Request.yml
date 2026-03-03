@@ -23,7 +23,13 @@ jobs:
               run: dotnet tool install --global dotnet-ef
 
             - name: Restore dependencies
-              run: dotnet restore
+              run: |
+                dotnet restore Company.API/Company.API.csproj
+                dotnet restore company.Infrastructure/company.Infrastructure.csproj
+                dotnet restore company.Shared/company.Shared.csproj
+                dotnet restore company.EventDispatcher/company.EventDispatcher.csproj
+                dotnet restore company.Subscriber/company.Subscriber.csproj
+                dotnet restore company.Tests/company.Tests.csproj
             - name: Create docker network
               run: docker network create trailblaze_net || true
 
