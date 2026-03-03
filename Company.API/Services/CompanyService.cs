@@ -10,6 +10,7 @@ using Marten;
 using static company.API.DTO.CompanyDTOs;
 using company.API.Services;
 using JasperFx.Core;
+using ImTools;
 
 namespace company.API.Services
 {
@@ -28,13 +29,15 @@ namespace company.API.Services
         private readonly IQuerySession _querySession; 
         private readonly ICompanyValidationService _companyValidationService;
         private readonly IOutboxRepository _outboxRepository;
+        private readonly CompanyDbContext _dbContext;
 
-        public CompanyService(IDocumentStore store, IQuerySession querySession, IOutboxRepository outboxRepository, ICompanyValidationService companyValidationService)
+        public CompanyService(IDocumentStore store, IQuerySession querySession, IOutboxRepository outboxRepository, ICompanyValidationService companyValidationService, CompanyDbContext dbContext)
         {
             _store = store ?? throw new ArgumentNullException(nameof(store));
             _querySession = querySession ?? throw new ArgumentNullException(nameof(querySession));
             _outboxRepository = outboxRepository ?? throw new ArgumentNullException(nameof(outboxRepository));
             _companyValidationService = companyValidationService ?? throw new ArgumentNullException(nameof(companyValidationService));
+            _dbContext = dbContext;
         }
         public async Task<CompanyCreated> CreateCompanyAsync(CompanyCreatedRequest companyCreatedRequest)
         { 
@@ -59,7 +62,10 @@ namespace company.API.Services
 
             _outboxRepository.AddOutboxMessage(new OutboxMessage(company));
             await _outboxRepository.SaveChangesAsync();
-
+            //outbox repository is used to save the event to the outbox table in the database, which will then be picked up by a
+            //background service and published to the message broker. This is done to ensure that the event is not lost if there is
+            //a failure in the process of publishing the event to the message broker. 
+            //only use the outbox repository if you intend to send a message.
             await session.SaveChangesAsync();
             return company;
         }
@@ -95,7 +101,7 @@ namespace company.API.Services
 
         public async Task<CompanyGeneralInformationUpdate> UpdateCompanyGeneralInformationAsync(Guid id, CompanyGeneralInformationUpdateRequest companyGeneralInformationUpdateRequest)
         { 
-            //this method updates the generalinformation of the Company. To update requirements or paymentinformation use another method.
+            //this method updates the generalinformation of the Company. To update requirements use the UpdateCompanyRequirements for paymentinformation use UpdateCompanyPaymentInformation method.
              await using var session = _store.LightweightSession();
             var company = await _querySession.LoadAsync<Company>(id);
             if (company == null)
@@ -118,15 +124,16 @@ namespace company.API.Services
                 PreliminaryNotes = companyGeneralInformationUpdateRequest.PreliminaryNotes
             };
             session.Events.Append(id, companyGeneralInfoUpdateEvent);
-            _outboxRepository.AddOutboxMessage(new OutboxMessage(companyGeneralInfoUpdateEvent));
-            await _outboxRepository.SaveChangesAsync();
             await session.SaveChangesAsync(); 
             return companyGeneralInfoUpdateEvent;
             }
 
         public async Task<CompanyPaymentinformationUpdated> UpdateCompanyPaymentInformation(Guid id, UpdateCompanyPaymentinformationRequest updateCompanyPaymentinformationRequest)
         {
-             await using var session = _store.LightweightSession();
+            //this method updates the payment information of the Company. To update requirements or general information use another method.
+            //it also validates the provided payment information using the company validation service before updating it.
+            //If the provided payment information is not valid, it will throw an exception and not update the payment information.
+            await using var session = _store.LightweightSession();
             var company = await _querySession.LoadAsync<Company>(id);
             if (company == null)
             {
@@ -160,29 +167,74 @@ namespace company.API.Services
             };
 
             session.Events.Append(id, paymentInfoUpdateEvent);
-            _outboxRepository.AddOutboxMessage(new OutboxMessage(paymentInfoUpdateEvent));
-            await _outboxRepository.SaveChangesAsync();
+            //_outboxRepository.AddOutboxMessage(new OutboxMessage(paymentInfoUpdateEvent));
+            //await _outboxRepository.SaveChangesAsync(); 
+            // saved in case we need to do events with payment in the future.
             await session.SaveChangesAsync(); 
             return paymentInfoUpdateEvent;
         }
 
-        public async Task<RequirementsUpdated> UpdateCompanyRequirements(Guid id, CompanyDTOs.UpdateRequirementsRequest updateRequirementsRequest)
+        public async Task<RequirementsUpdated> UpdateCompanyRequirements(Guid id, UpdateRequirementsRequest updateRequirementsRequest)
         {
-             await using var session = _store.LightweightSession();
+            //this method updates the requirements the Company has of studdents.
+            await using var session = _store.LightweightSession(); 
             var company = await _querySession.LoadAsync<Company>(id);
+            
+           
             if (company == null)
             {
                  throw new KeyNotFoundException($"Company with ID: {id} not found for requirements update");
             }
+            var incomingSkills = updateRequirementsRequest.Skills.Select(s => new Skill
+            {
+                SkillId = Guid.CreateVersion7(),
+                SkillName = s.SkillName,
+                SkillGroup = s.SkillGroup
+            }).ToList();
+            //takes the received skills and gives them a new id
+
+            var existingSkills = await _dbContext.Skills.ToListAsync();
+
+            var existingSkillNames = new HashSet<String>(
+                existingSkills.Select(x => x.SkillName),
+                StringComparer.OrdinalIgnoreCase);
+            //makes a hash set of all the skill names in the database and tells it to use the string comparer and for that string comparer to ignore the case of what it compares.
+           
+            var newSkills = incomingSkills
+            .Where(s => !existingSkillNames.Contains(s.SkillName))
+            .ToList(); 
+            //checks if there are any skills in incomingSkills that are NOT in existingSkillNames and puts the ones that are not in it into the list that becomes newSkills
             var requirementsUpdateEvent = new RequirementsUpdated
             {
-                Skills = updateRequirementsRequest.Skills,
+                Skills = incomingSkills,
                 Personality = updateRequirementsRequest.Personality,
                 work_style = updateRequirementsRequest.work_style
             };
+           
+
+
+            if (newSkills.Any())
+            {
+               _dbContext.Skills.AddRange(newSkills);
+            }
+            if (newSkills.Count > 0)
+            {
+                _dbContext.OutboxMessages.Add(new OutboxMessage(new SkillsUpdated
+                {
+                    Guid = id,
+                    Skills = newSkills.Select(s => new SkillDto
+                    {
+                        SkillGroup = s.SkillGroup,
+                        SkillId =s.SkillId,
+                        SkillName = s.SkillName,
+
+                    }).ToList()
+                }));
+                await _dbContext.SaveChangesAsync();
+            } 
+            
             session.Events.Append(id, requirementsUpdateEvent);
-            _outboxRepository.AddOutboxMessage(new OutboxMessage(requirementsUpdateEvent));
-            await _outboxRepository.SaveChangesAsync();
+           // _outboxRepository.AddOutboxMessage(new OutboxMessage())         
             await session.SaveChangesAsync(); 
             return requirementsUpdateEvent;
         }

@@ -17,7 +17,7 @@ namespace company.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.12")
+                .HasAnnotation("ProductVersion", "10.0.3")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -61,6 +61,28 @@ namespace company.Infrastructure.Migrations
                         .HasName("pk_outbox");
 
                     b.ToTable("outbox", "public");
+                });
+
+            modelBuilder.Entity("company.Shared.Models.Skill", b =>
+                {
+                    b.Property<Guid>("SkillId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("skill_id");
+
+                    b.Property<int>("SkillGroup")
+                        .HasColumnType("integer")
+                        .HasColumnName("skill_group");
+
+                    b.Property<string>("SkillName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("skill_name");
+
+                    b.HasKey("SkillId")
+                        .HasName("pk_skills");
+
+                    b.ToTable("skills", "public");
                 });
 #pragma warning restore 612, 618
         }
