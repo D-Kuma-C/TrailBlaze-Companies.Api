@@ -30,7 +30,8 @@ services:
     ports:
       - 7147:8080
     environment:
-      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_ENVIRONMENT: Development 
+      ConnectionStrings__Marten: "Host=company-db;Port=5432;Database=company_db;Username=postgres;Password=1235;"
     depends_on:
       company-db:
         condition: service_healthy
@@ -55,6 +56,7 @@ services:
       dockerfile: company.EventDispatcher/Dockerfile
     environment:
       ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Marten: "Host=company-db;Port=5432;Database=company_db;Username=postgres;Password=1235;"
       #KAFKA_BOOTSTRAP: kafka-server:9092
     depends_on:
       company-db:
@@ -72,6 +74,7 @@ services:
         - GITHUB_TOKEN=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
     environment:
       ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Marten: "Host=company-db;Port=5432;Database=company_db;Username=postgres;Password=1235;"
     depends_on:
       company-db: 
         condition: service_healthy
