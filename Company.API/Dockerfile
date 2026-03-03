@@ -5,14 +5,14 @@ EXPOSE 8080
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
-COPY ["Company.API/company.Api.csproj", "Company.API/"]
+COPY ["Company.API/Company.API.csproj", "Company.API/"]
 # COPY ["company.Shared/company.Shared.csproj", "company.Shared/"]
 # COPY ["company.Infrastructure/company.Infrastructure.csproj", "company.Infrastructure/"]
 #COPY ["Company.API/company.Api.csproj", "./"]
 COPY ["company.Shared/company.Shared.csproj", "../company.Shared/"]
 COPY ["company.Infrastructure/company.Infrastructure.csproj", "../company.Infrastructure/"]
 # RUN dotnet restore "Company.API/company.Api.csproj"
-RUN dotnet restore "Company.API/company.Api.csproj"
+RUN dotnet restore "Company.API/Company.API.csproj"
 
 COPY . .
 WORKDIR /src/Company.API
