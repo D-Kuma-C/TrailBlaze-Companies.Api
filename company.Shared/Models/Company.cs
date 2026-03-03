@@ -21,7 +21,7 @@ public class Company
     public string EAN { get; set; } = string.Empty; // European Article Number has a max length of 13 characters. example(5798 000 36 33 66)   
     public string VatCode { get; set; } = string.Empty; // vatcode example GB123456789 max length is 11 characters
     public string PreliminaryNotes { get; set; } = string.Empty; // notes associated with the company registration  
-    public List<StudentSkills> ParsedSkills { get; set; } = []; // the skills required for the student to have
+    public List<Skill> ParsedSkills { get; set; } = []; // the skills required for the student to have
     public List<CompanyRequirementsOfStudent> RequirementsOfStudent { get; set; } = [];
 
     public string AccountNumber { get; set; } = string.Empty; // bank account number has a length of 10 characters.
@@ -58,10 +58,17 @@ public class Company
 
     public void Apply(StudentCompanyConnected studentCompanyConnected)
     {
-        Students.Add(new CompanyStudent
+        if (Students.Any(s => s.StudentId == studentCompanyConnected.StudentId))
         {
+            var existingStudent = Students.First(s => s.StudentId == studentCompanyConnected.StudentId);
+            existingStudent.Status = studentCompanyConnected.Status;
+        }
+        else
+
+            Students.Add(new CompanyStudent
+        { 
             StudentId = studentCompanyConnected.StudentId,
-            Status = studentCompanyConnected.Status
+            Status = studentCompanyConnected.Status 
         });
     }
     
@@ -71,12 +78,6 @@ public class Company
         Personality = requirementsUpdated.Personality;
         ParsedSkills = requirementsUpdated.Skills;
         work_style = requirementsUpdated.work_style;
-        DateModified = DateTime.Now.ToString("G");
-    }
-
-    public void Apply(SkillsUpdated skillsUpdated)
-    {
-        ParsedSkills = skillsUpdated.Skills;
         DateModified = DateTime.Now.ToString("G");
     }
 
@@ -115,6 +116,10 @@ public class Company
         RegNumber = companyPaymentInformationUpdated.RegNumber;
         AccountNumber = companyPaymentInformationUpdated.AccountNumber;
         VatCode = companyPaymentInformationUpdated.VatCode;
+        DateModified = DateTime.Now.ToString("G");
+    } 
+    public void Apply(CompanyDeleted companyDeleted)
+    {
         DateModified = DateTime.Now.ToString("G");
     }
 }

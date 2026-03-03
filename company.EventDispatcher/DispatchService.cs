@@ -45,10 +45,12 @@ public class DispatchService : IDispatchService
                 await outboxRepository.SaveChangesAsync();
                 logger.LogInformation("Dispatched message of type {messageType}", outboxItem.MessageType);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                logger.LogError("Could not dispatch message: {outboxId}", outboxItem.Id);
+                logger.LogError(ex, "Could not dispatch message: {outboxId}", outboxItem.Id);
                 return;
+                //logger.LogError("Could not dispatch message: {outboxId}", outboxItem.Id);
+                //return;
             }
         }
     }

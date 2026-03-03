@@ -7,7 +7,7 @@ using Marten;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using Serilog;
-
+using company.Shared.Models;
 public class Program
 {
     private static void Main(string[] args)
@@ -40,11 +40,14 @@ public class Program
             options.Connection(builder.Configuration.GetConnectionString("Marten")!);
             options.UseSystemTextJsonForSerialization();
             options.Projections.Add<CompanyProjection>(ProjectionLifecycle.Inline);
+            options.Schema.For<Skill>().Identity(x => x.SkillId);
+
         });
 
         builder.Services.AddDbContext<CompanyDbContext>(options =>
         {
-            options.UseNpgsql(builder.Configuration.GetConnectionString("Marten")!).UseSnakeCaseNamingConvention();
+            options.UseNpgsql(builder.Configuration.GetConnectionString("Marten")!).UseSnakeCaseNamingConvention(); 
+
         });
 
         var app = builder.Build();

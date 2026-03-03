@@ -31,6 +31,10 @@ private static async Task Main(string[] args)
                 options.WithBootstrapServers("host.docker.internal:9093");
                 options.WithConfiguration("security.protocol", "PLAINTEXT");
                 options.Register<CompanyCreated>("company-dev", "company-created", x => x.Id.ToString());
+                options.Register<SkillsUpdated>("company-dev", "company_skills_recieved", x => Guid.CreateVersion7().ToString()); 
+               
+                //here events are registered with the topic name and the name of the event.
+                //The last parameter is a function that generates the key for the event. In this case, we are using the company id as the key for the CompanyCreated event and a random guid for the SkillsUpdated event.
             });
         }).UseSerilog().UseEnvironment("Development");
     
