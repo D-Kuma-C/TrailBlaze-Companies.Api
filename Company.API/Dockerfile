@@ -18,7 +18,7 @@ COPY . .
 WORKDIR /src/Company.API
 # RUN dotnet build "company.Api.csproj" -c $BUILD_CONFIGURATION -o /app/build
 RUN dotnet build "Company.API.csproj" -c $BUILD_CONFIGURATION -o /app/build
-
+#check to see pipeline errors
 FROM build AS publish
 ARG BUILD_CONFIGURATION=Release
 # RUN dotnet publish "company.Api.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
