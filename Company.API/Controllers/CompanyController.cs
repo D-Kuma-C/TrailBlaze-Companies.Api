@@ -42,8 +42,9 @@ namespace company.Api.Controllers
         [HttpGet("company/Get/{id}")]
         public async Task<IActionResult> GetCompanyById([FromRoute] Guid id)
         {
-            
             var company = await _companyService.GetCompany(id);
+            if (company == null)
+                return NotFound($"Company with ID: {id} not found");
             _logger.LogInformation("Fetching Company with ID: {Id}", id);
             return Ok(company);
         }

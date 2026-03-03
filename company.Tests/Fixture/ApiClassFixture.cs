@@ -1,24 +1,28 @@
 ﻿using company.Infrastructure;
+using JasperFx;
 using Marten;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Testcontainers.PostgreSql;
 
 namespace company.Tests.Fixture
 {
     [CollectionDefinition("integration")]
     public class ApiKeyCollection : ICollectionFixture<ApiClassFixture>
     {
-        // This class is used to define a collection fixture for the API tests.
-        // It allows sharing the same instance of ApiClassFixture across multiple test classes.
     }
 
-    public class ApiClassFixture : IDisposable
+    public class ApiClassFixture : IAsyncLifetime
     {
         public IServiceScope Scope { get; set; }
         public IDocumentStore Store { get; set; }
         public IQuerySession QuerySession { get; set; }
         public WebApplicationFactory<Program> WebApplicationFactory { get; set; }
+        
+        private PostgreSqlContainer _container;
+
         public HttpClient DefaultHttpClient
         {
             get
@@ -30,7 +34,7 @@ namespace company.Tests.Fixture
 
         private HttpClient? _defaultHttpClient;
 
-        public HttpClient AuthHttpClient // Is to when we have authentication
+        public HttpClient AuthHttpClient
         {
             get
             {
@@ -45,44 +49,54 @@ namespace company.Tests.Fixture
 
         private HttpClient? _authHttpClient;
 
-        public ApiClassFixture(string? connectionStringOverride = null)
+        public async Task InitializeAsync()
         {
-            // When using a test container, run EF Core migrations BEFORE the host starts.
-            // Marten's AutoCreate.All runs at host startup and can create schema objects that
-            // overlap with EF Core migrations (e.g. "outbox"), causing a 42P07 conflict.
-            // Running migrations first ensures EF Core owns those tables before Marten initialises.
-            if (connectionStringOverride != null)
-            {
-                var dbOptions = new DbContextOptionsBuilder<CompanyDbContext>()
-                    .UseNpgsql(connectionStringOverride)
-                    .UseSnakeCaseNamingConvention()
-                    .Options;
-                using var tempContext = new CompanyDbContext(dbOptions);
-                tempContext.Database.Migrate();
-            }
+            _container = new PostgreSqlBuilder()
+                .WithDatabase("company")
+                .WithUsername("postgres")
+                .WithPassword("password")
+                .Build();
+
+            await _container.StartAsync();
+
+            var connectionString = _container.GetConnectionString();
 
             WebApplicationFactory = new WebApplicationFactory<Program>()
                 .WithWebHostBuilder(builder =>
                 {
-                    if (connectionStringOverride != null)
-                        builder.UseSetting("ConnectionStrings:Marten", connectionStringOverride);
-                });
+                    builder.UseEnvironment("Testing");
+                    builder.UseSetting("ConnectionStrings:Marten", connectionString);
+                }); 
             Scope = WebApplicationFactory.Services.CreateScope();
             Store = Scope.ServiceProvider.GetRequiredService<IDocumentStore>();
             QuerySession = Scope.ServiceProvider.GetRequiredService<IQuerySession>();
-
-            // For the real DB (no override), migrate after the host starts as before
-            if (connectionStringOverride == null)
+            using (var scope = WebApplicationFactory.Services.CreateScope())
             {
-                var dbContext = Scope.ServiceProvider.GetRequiredService<CompanyDbContext>();
-                dbContext.Database.Migrate();
+                var db = scope.ServiceProvider.GetRequiredService<CompanyDbContext>();
+                await db.Database.MigrateAsync();
             }
         }
-
-        public void Dispose()
+                    
+                    
+        public async Task DisposeAsync()
         {
-            WebApplicationFactory.Dispose();
-            Scope.Dispose();
+            await Store.Advanced.Clean.DeleteAllEventDataAsync();
+            await Store.Advanced.Clean.DeleteAllDocumentsAsync();
+            
+            if (Scope != null)
+            {
+                Scope.Dispose();
+            }
+            
+            if (WebApplicationFactory != null)
+            {
+                await WebApplicationFactory.DisposeAsync();
+            }
+            
+            if (_container != null)
+            {
+                await _container.StopAsync();
+            }
         }
     }
 }
