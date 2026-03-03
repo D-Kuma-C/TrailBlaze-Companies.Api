@@ -23,54 +23,71 @@ jobs:
               run: dotnet tool install --global dotnet-ef
 
             - name: Restore dependencies
-              run: dotnet restore Company.API/Company.API.csproj
+              run: |
+                dotnet restore Company.API/Company.API.csproj
+                dotnet restore company.Infrastructure/company.Infrastructure.csproj
+                dotnet restore company.Shared/company.Shared.csproj
+                dotnet restore company.EventDispatcher/company.EventDispatcher.csproj
+                dotnet restore company.Subscriber/company.Subscriber.csproj
+                dotnet restore company.Tests/company.Tests.csproj
             - name: Create docker network
               run: docker network create trailblaze_net || true
 
-            - name: Start containers
-              run: docker compose up --build -d
+           # - name: Start containers
+            #  run: docker compose up --build -d
 
-            - name: Export host connection string for tests
-              run: |
-                echo "ConnectionStrings__Marten=Host=localhost;Port=1235;Database=company_db;Username=postgres;Password=1235;" >> $GITHUB_ENV
+            #- name: Export host connection string for tests
+             # run: |
+              #  echo "ConnectionStrings__Marten=Host=localhost;Port=1235;Database=company_db;Username=postgres;Password=1235;" >> $GITHUB_ENV
             
-            - name: Wait for database to be ready
-              run: |
-                echo "Waiting for PostgreSQL to be ready..."
-                for i in {1..60}; do
-                  if docker exec company-db pg_isready -U postgres 2>/dev/null; then
-                    echo "PostgreSQL is ready!"
-                    break
-                  fi
-                  if [ $i -eq 60 ]; then
-                    echo "PostgreSQL failed to start in time"
-                    docker compose logs company-db
-                    exit 1
-                  fi
-                  echo "Attempt $i/60: Waiting for PostgreSQL..."
-                  sleep 1
-                done
+           # - name: Wait for database to be ready
+            #  run: |
+             #   echo "Waiting for PostgreSQL to be ready..."
+              #  for i in {1..60}; do
+               #   if docker exec company-db pg_isready -U postgres 2>/dev/null; then
+                #    echo "PostgreSQL is ready!"
+                 #   break
+                  #fi
+                  #if [ $i -eq 60 ]; then
+                  #  echo "PostgreSQL failed to start in time"
+                   # docker compose logs company-db
+                    #exit 1
+                  #fi
+                  #echo "Attempt $i/60: Waiting for PostgreSQL..."
+                  #sleep 1
+                #done
             
-            - name: Build
-              run: dotnet build Company.API/Company.API.csproj --no-restore --configuration Release
+            - name: Build API
+              run: dotnet build Company.API/Company.API.csproj --no-restore --configuration Release 
 
+            - name: Build Infrastructure
+              run: dotnet build company.Infrastructure/company.Infrastructure.csproj --no-restore --configuration Release 
+            - name: build shared
+              run: dotnet build company.Shared/company.Shared.csproj --no-restore --configuration Release
+
+            - name: Build Event Dispatcher
+              run: dotnet build company.EventDispatcher/company.EventDispatcher.csproj --no-restore --configuration Release 
+            
+            - name: Build Subscriber
+              run: dotnet build company.Subscriber/company.Subscriber.csproj --no-restore --configuration Release
+              
             - name: Build tests
               run: dotnet build company.Tests/company.Tests.csproj --configuration Release
             
-            - name: Check container status
-              run: |
-                echo "Docker compose status:"
-                docker compose ps
-                echo ""
-                echo "Docker compose logs (last 50 lines):"
-                docker compose logs --tail 50
-                echo ""
-                echo "Testing database connection..."
-                docker exec company-db psql -U postgres -d company_db -c "SELECT now();" || echo "Database connection test failed"
+           # - name: Check container status
+            #  run: |
+             #   echo "Docker compose status:"
+              #  docker compose ps
+               # echo ""
+                #echo "Docker compose logs (last 50 lines):"
+                #docker compose logs --tail 50
+                #echo ""
+                #echo "Testing database connection..."
+                #docker exec company-db psql -U postgres -d company_db -c "SELECT now();" || echo "Database connection test failed"
             
-            - name: Apply database migrations
-              run: dotnet ef database update --project company.Infrastructure/company.Infrastructure.csproj
-              continue-on-error: true
+            #- name: Apply database migrations
+             # run: dotnet ef database update --project company.Infrastructure/company.Infrastructure.csproj
+              #continue-on-error: true
             
             - name: Run tests
               run: dotnet test company.Tests/company.Tests.csproj --no-build --configuration Release --logger "trx;LogFileName=test-results.trx" --results-directory TestResults --verbosity detailed
