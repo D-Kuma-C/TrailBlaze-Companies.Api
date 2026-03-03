@@ -11,6 +11,7 @@ using static company.API.DTO.CompanyDTOs;
 using company.API.Services;
 using JasperFx.Core;
 using ImTools;
+using EF = Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions;
 
 namespace company.API.Services
 {
@@ -193,7 +194,7 @@ namespace company.API.Services
             }).ToList();
             //takes the received skills and gives them a new id
 
-            var existingSkills = await _dbContext.Skills.ToListAsync();
+            var existingSkills = await EF.ToListAsync(_dbContext.Skills);
 
             var existingSkillNames = new HashSet<String>(
                 existingSkills.Select(x => x.SkillName),

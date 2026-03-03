@@ -13,52 +13,39 @@ using Assert = Xunit.Assert;
 
 namespace company.Tests.KafkaTests
 {
+    [Collection("integration")]
     public class EventDispatcherTests : IAsyncLifetime
     {
-        private readonly KafkaContainer _kafka;
-        private readonly PostgreSqlContainer _postgres;
-        private ApiClassFixture _fixture = null!;
+        private readonly ApiClassFixture _fixture;
 
-        public EventDispatcherTests()
+        public EventDispatcherTests(ApiClassFixture fixture)
         {
-#pragma warning disable CS0618
-            _kafka = new KafkaBuilder().Build();
-#pragma warning restore CS0618
-
-#pragma warning disable CS0618
-            _postgres = new PostgreSqlBuilder()
-                .WithDatabase("company_db")
-                .WithUsername("postgres")
-                .WithPassword("postgres")
-                .Build();
-#pragma warning restore CS0618
+            _fixture = fixture;
         }
+
+        // Remove _kafka field and _postgres field - the fixture handles the DB
+        private readonly KafkaContainer _kafka = new KafkaBuilder().Build();
 
         public async Task InitializeAsync()
         {
-            // Start both containers in parallel
-            await Task.WhenAll(_kafka.StartAsync(), _postgres.StartAsync());
+            await _kafka.StartAsync();
 
-            // Pre-create the topic so consumers never hit "Unknown topic or partition"
             using var adminClient = new AdminClientBuilder(new AdminClientConfig
             {
                 BootstrapServers = _kafka.GetBootstrapAddress()
             }).Build();
-            await adminClient.CreateTopicsAsync([new TopicSpecification
-            {
-                Name = "company-dev",
-                NumPartitions = 1,
-                ReplicationFactor = 1
-            }]);
 
-            // Pass the test DB connection string so the API never touches the real DB
-            _fixture = new ApiClassFixture(_postgres.GetConnectionString());
+            await adminClient.CreateTopicsAsync([new TopicSpecification
+        {
+            Name = "company-dev",
+            NumPartitions = 1,
+            ReplicationFactor = 1
+        }]);
         }
 
         public async Task DisposeAsync()
         {
-            _fixture.Dispose();
-            await Task.WhenAll(_kafka.DisposeAsync().AsTask(), _postgres.DisposeAsync().AsTask());
+            await _kafka.DisposeAsync();
         }
 
         [Fact]
