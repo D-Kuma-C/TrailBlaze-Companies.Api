@@ -59,13 +59,38 @@ docker compose up --build
 
 ### Run Tests
 
-Docker Compose must be running before executing tests.
+Docker Desktop must be running before executing tests.
 
 ```powershell
 $env:ASPNETCORE_ENVIRONMENT = 'Production'
 dotnet test company.Tests\company.Tests.csproj
 ```
+#### Test Suites
 
+The test project contains two suites, both using xUnit and Testcontainers:
+
+**`ApiTests` — HTTP integration tests** (`[Collection("integration")]`)
+
+These spin up the full API via `ApiClassFixture` and exercise the REST layer end-to-end against a real PostgreSQL instance. Each test cleans up Marten event and document stores via `CleanupAsync` to ensure isolation.
+
+| Test | Description |
+|------|-------------|
+| `ShouldCreateCompanyAndReturnIt` | `PUT /Company/company` returns 200 and a valid `CompanyCreated` event |
+| `ShouldDeleteCreatedCompanyAndReturnIt` | Creates then deletes a company; asserts `CompanyDeleted` is returned |
+| `ShouldCreateCompanyAndGetit` | Creates a company and retrieves it by ID via `GET /Company/company/Get/{id}` |
+| `ShouldUpdatePaymentinformationOfCreatedCompany` | Updates payment info twice via `PUT /Company/company/update/paymentinformation/{id}` |
+| `ShouldReturnInvalidCompanyIDError` | `GET` with a random GUID returns a non-success status code |
+
+**`KafkaTests` — event/messaging tests**
+
+These use an isolated `KafkaContainer` (and where needed a `PostgreSqlContainer`) spun up per test class, verifying the outbox-to-Kafka flow and the subscriber consumer independently.
+
+| Test class | Test | Description |
+|------------|------|-------------|
+| `EventDispatcherTests` | `Should_Publish_CompanyCreated_To_Kafka` | Creates a company via the API, manually dispatches outbox messages, and asserts the `CompanyCreated` event arrives on the `company-dev` topic |
+| `EventDispatcherTests` | `Should_Publish_SkillsUpdated_To_Kafka_When_New_Requirements_Set` | Updates company requirements and asserts a `SkillsUpdated` event (containing the new skill) is published to `company-dev` |
+| `SubscriberKafkaTests` | `Should_Save_Received_Student_Skills_To_Database` | Produces a `student_skills_recieved` Dafda envelope to `student-dev` and asserts the skill is persisted to the database |
+| `SubscriberKafkaTests` | `Should_Not_Save_Duplicate_Skills_When_Same_Message_Received_Twice` | Produces the same skill message twice and asserts only one record is saved (idempotency) |
 ## Event-Driven Design
 
 The service uses the **outbox pattern** for reliable event publishing:
@@ -75,7 +100,10 @@ The service uses the **outbox pattern** for reliable event publishing:
 3. The `EventDispatcher` polls the outbox every 10 seconds and publishes to Kafka
 4. The `Subscriber` consumes events from other services (e.g., student-company connections)
 
-**Kafka Topics:** `company-dev`, `employee-dev`
+*Kafka Topics:*
+- `company-dev` — outbound events published by this service (e.g. `CompanyCreated`, `SkillsUpdated`)
+- `student-dev` — inbound events consumed by the subscriber (e.g. `student_skills_recieved`)
+
 
 ## Observability
 
