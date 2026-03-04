@@ -3,59 +3,74 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace company.API.Services 
+namespace company.API.Services
 {
+    public class ValidationResults
+    {
+        public bool IsValid { get; }
+        public string? Error { get; }
+
+        private ValidationResults(bool isValid, string? error = null)
+        {
+            IsValid = isValid;
+            Error = error;
+        }
+
+        public static ValidationResults Success() => new(true);
+        public static ValidationResults Failure(string error) => new(false, error);
+    }
     public interface ICompanyValidationService
     {
-        public bool ValidateEAN(string EANToValidate);
-        public bool ValidateBIC(string BICToValidate); 
-        public bool ValidateIBAN(string IBANToValidate);
+        public ValidationResults ValidateEAN(string EANToValidate);
+        public ValidationResults ValidateBIC(string BICToValidate);
+        public ValidationResults ValidateIBAN(string IBANToValidate);
 
     }
-    public class CompanyValidationService: ICompanyValidationService
+
+    public class CompanyValidationService : ICompanyValidationService
     {
-         public bool ValidateEAN(string EANToValidate)
+        public ValidationResults ValidateEAN(string EANToValidate)
         {
             if (!EANToValidate.All(char.IsDigit))
             {
-               return false;
-            } 
-            if (EANToValidate.Length < 8 || EANToValidate.Length > 13)
+                return ValidationResults.Failure("EAN must contain only digits.");
+            }
+            if (EANToValidate.Length < 8 || EANToValidate.Length > 12)
             {
-                return false;
+                return ValidationResults.Failure($"Ean must be 8-12 digits {EANToValidate.Length}");
             }
 
-            return true;
+            return ValidationResults.Success();
         }
-        public bool ValidateBIC(string BICToValidate)
+        public ValidationResults ValidateBIC(string BICToValidate)
         {
             if (!BICToValidate.All(char.IsLetter))
             {
-                return false;
+                return ValidationResults.Failure("BIC must only contain letters");
             }
             if (!BICToValidate.All(char.IsUpper))
             {
-                return false;
+                return ValidationResults.Failure("All letters must be uppercase");
             }
             if (BICToValidate.Length > 12 || BICToValidate.Length < 8)
             {
-                return false;
+                return ValidationResults.Failure($"Ean must be 8-12 {BICToValidate.Length}");
             }
-            return true;
+            return ValidationResults.Success();
         }
-        public bool ValidateIBAN(string IBANToValidate)
+        public ValidationResults ValidateIBAN(string IBANToValidate)
         {
             if (!IBANToValidate.All(char.IsLetterOrDigit))
             {
-                return false;
+                return ValidationResults.Failure("IBAN must only contain letters and digits");
             }
             if (IBANToValidate.Length < 18 || IBANToValidate.Length > 34)
             {
-                return false;
-            } 
-            return true;
+                return ValidationResults.Failure($"Ean must be 18-34 {IBANToValidate.Length}");
+            }
+            return ValidationResults.Success();
         }
-             //public bool IsAllUppercase(string str)
+        //public bool IsAllUppercase(string str)
         //{
         //    return str.All(char.IsUpper);
         //}

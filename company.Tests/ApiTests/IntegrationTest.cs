@@ -1,5 +1,6 @@
 ﻿using company.Shared.Events;
 using company.Tests.Fixture;
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using static company.API.DTO.CompanyDTOs;
@@ -129,7 +130,7 @@ public class IntegrationTest
         var PaymentINfo = new UpdateCompanyPaymentinformationRequest(
              IBAN: "DK5000400440116243",
              BIC: "NDEADKKK",
-             EAN: "5798000551234",
+             EAN: "579800055123",
              AccountNumber: "16243",
              RegNumber: "0044",
              VatCode: "DK12345678"
@@ -150,11 +151,11 @@ public class IntegrationTest
         Assert.NotNull(contentOfPaymentInfo);
 
         var PaymentINfo2 = new UpdateCompanyPaymentinformationRequest(
-            IBAN: "12",
-            BIC: "ada",
-            EAN: "23",
-            AccountNumber: "32",
-            RegNumber: "0",
+            IBAN: "DK6000400440116243",
+            BIC: "NDAADKKK",
+            EAN: "579800055129",
+            AccountNumber: "15243",
+            RegNumber: "0043",
             VatCode: "DK"
         );
         var addPaymentInfoResult2 = await _fixture.DefaultHttpClient.PutAsJsonAsync($"/Company/company/update/paymentinformation/{content.Id}", PaymentINfo2);
@@ -180,7 +181,7 @@ public class IntegrationTest
         
         var invalidId = Guid.NewGuid(); 
         var result = await _fixture.DefaultHttpClient.GetAsync($"/Company/company/Get/{invalidId}");
-        Assert.False(result.IsSuccessStatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, result.StatusCode);
     }
     private async Task CleanupAsync()
     {

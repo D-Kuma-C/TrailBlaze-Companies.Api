@@ -13,8 +13,27 @@ using JasperFx.Core;
 using ImTools;
 using EF = Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions;
 
+
 namespace company.API.Services
 {
+    public class CompanyNotFoundException : Exception
+    {
+        public Guid CompanyId { get; }
+        public CompanyNotFoundException(Guid id)
+            : base($"Company with ID {id} was not found.")
+        {
+            CompanyId = id;
+        }
+    }
+    public class InvalidPaymentInformationException : Exception
+    {
+        public string Field { get; }
+        public InvalidPaymentInformationException(string field, string reason)
+            : base($"Invalid {field}: {reason}")
+        {
+            Field = field;
+        }
+    }
     public interface ICompanyServiceInterface
     {
         Task<CompanyCreated> CreateCompanyAsync(CompanyCreatedRequest companyCreated);
@@ -40,6 +59,7 @@ namespace company.API.Services
             _companyValidationService = companyValidationService ?? throw new ArgumentNullException(nameof(companyValidationService));
             _dbContext = dbContext;
         }
+       
         public async Task<CompanyCreated> CreateCompanyAsync(CompanyCreatedRequest companyCreatedRequest)
         { 
             //this request takes the provided companycreatedRequest and uses it to create and save the company in the database.
@@ -67,7 +87,15 @@ namespace company.API.Services
             //background service and published to the message broker. This is done to ensure that the event is not lost if there is
             //a failure in the process of publishing the event to the message broker. 
             //only use the outbox repository if you intend to send a message.
-            await session.SaveChangesAsync();
+            try
+            {
+                await session.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Failed to persist company event for ID {company.Id}", ex);
+
+            }
             return company;
         }
 
@@ -88,15 +116,22 @@ namespace company.API.Services
             };
             session.Events.ArchiveStream(id);
             session.HardDelete(company);
-
-            await session.SaveChangesAsync(); 
+            try
+            {
+                await session.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            { 
+                throw new Exception($"Failed to persist company event for ID {id}", ex);
+                
+            }
             return companyDeletedEvent;
         }
 
         public async Task<Company> GetCompany(Guid id)
         {
            
-            return await _querySession.LoadAsync<Company>(id);
+            return await _querySession.LoadAsync<Company>(id)?? throw new CompanyNotFoundException(id);
             
         }
 
@@ -125,7 +160,15 @@ namespace company.API.Services
                 PreliminaryNotes = companyGeneralInformationUpdateRequest.PreliminaryNotes
             };
             session.Events.Append(id, companyGeneralInfoUpdateEvent);
-            await session.SaveChangesAsync(); 
+            try
+            {
+                await session.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Failed to persist company event for ID {id}", ex);
+
+            }
             return companyGeneralInfoUpdateEvent;
             }
 
@@ -143,20 +186,26 @@ namespace company.API.Services
             }
             if (updateCompanyPaymentinformationRequest.BIC.IsNotEmpty())
             {
-                _companyValidationService.ValidateBIC(updateCompanyPaymentinformationRequest.BIC);
+                var result = _companyValidationService.ValidateBIC(updateCompanyPaymentinformationRequest.BIC);
+                if (!result.IsValid)
+                    throw new InvalidPaymentInformationException("BIC", result.Error!);
             }
+
             if (updateCompanyPaymentinformationRequest.EAN.IsNotEmpty())
             {
-                _companyValidationService.ValidateEAN(updateCompanyPaymentinformationRequest.EAN);
+                var result = _companyValidationService.ValidateEAN(updateCompanyPaymentinformationRequest.EAN);
+                if (!result.IsValid)
+                    throw new InvalidPaymentInformationException("EAN", result.Error!);
             }
-            
-            
+
             if (updateCompanyPaymentinformationRequest.IBAN.IsNotEmpty())
             {
-             _companyValidationService.ValidateIBAN(updateCompanyPaymentinformationRequest.IBAN);
+                var result = _companyValidationService.ValidateIBAN(updateCompanyPaymentinformationRequest.IBAN);
+                if (!result.IsValid)
+                    throw new InvalidPaymentInformationException("IBAN", result.Error!);
             }
-                           
-            
+
+
             var paymentInfoUpdateEvent = new CompanyPaymentinformationUpdated
             {
                 IBAN = updateCompanyPaymentinformationRequest.IBAN,
@@ -171,7 +220,15 @@ namespace company.API.Services
             //_outboxRepository.AddOutboxMessage(new OutboxMessage(paymentInfoUpdateEvent));
             //await _outboxRepository.SaveChangesAsync(); 
             // saved in case we need to do events with payment in the future.
-            await session.SaveChangesAsync(); 
+            try
+            {
+                await session.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Failed to persist company event for ID {id}", ex);
+
+            }
             return paymentInfoUpdateEvent;
         }
 
@@ -235,8 +292,16 @@ namespace company.API.Services
             } 
             
             session.Events.Append(id, requirementsUpdateEvent);
-           // _outboxRepository.AddOutboxMessage(new OutboxMessage())         
-            await session.SaveChangesAsync(); 
+            // _outboxRepository.AddOutboxMessage(new OutboxMessage())         
+            try
+            {
+                await session.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Failed to persist company event for ID {id}", ex);
+
+            }
             return requirementsUpdateEvent;
         }
     }
