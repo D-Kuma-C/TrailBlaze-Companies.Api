@@ -5,6 +5,7 @@ services:
     image: postgres:latest
     container_name: company-db
     restart: always
+    user: postgres
     environment:
       POSTGRES_USER: postgres # Brug den rigtige bruger
       POSTGRES_PASSWORD: 1235 # Brug den rigtige adgangskode

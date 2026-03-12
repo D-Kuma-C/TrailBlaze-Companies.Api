@@ -17,7 +17,12 @@ FROM build AS publish
 ARG BUILD_CONFIGURATION=Release
 RUN dotnet publish "company.EventDispatcher.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
 
+
+
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
+RUN groupadd -g 1500 appGroup && \
+    useradd -u 1003 -g appGroup -m eventDispatcherUser
+USER eventDispatcherUser
 ENTRYPOINT ["dotnet", "company.EventDispatcher.dll"]

@@ -20,4 +20,7 @@ RUN dotnet publish "Company.API.csproj" -c $BUILD_CONFIGURATION -o /app/publish 
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
+RUN groupadd -g 1500 appGroup && \
+    useradd -u 1001 -g appGroup -m apiUser
+USER apiUser
 ENTRYPOINT ["dotnet", "Company.API.dll"]
