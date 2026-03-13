@@ -277,7 +277,7 @@ namespace company.API.Services
             }
             catch (Exception ex)
             {
-                return Result.Failure<CompanyPaymentinformationUpdated>($"Failed to persist company event for ID {id}", ex);
+                return Result.Failure<CompanyPaymentinformationUpdated>($"Failed to persist company event for ID {id}", ex.ToString());
             }
             
         }
@@ -293,6 +293,8 @@ namespace company.API.Services
             {
                  throw new KeyNotFoundException($"Company with ID: {id} not found for requirements update");
             }
+             try
+            {
             var incomingSkills = updateRequirementsRequest.Skills.Select(s => new Skill
             {
                 SkillId = Guid.CreateVersion7(),
@@ -343,16 +345,15 @@ namespace company.API.Services
             
             session.Events.Append(id, requirementsUpdateEvent);
             // _outboxRepository.AddOutboxMessage(new OutboxMessage())         
-            try
-            {
+           
                 await session.SaveChangesAsync();
+                return Result.Success(requirementsUpdateEvent);
             }
             catch (Exception ex)
             {
-                throw new Exception($"Failed to persist company event for ID {id}", ex);
-
+                return Result.Failure<RequirementsUpdated>($"Failed to persist company event for ID {id}", ex.ToString());
             }
-            return requirementsUpdateEvent;
+           
         }
     }
 }
