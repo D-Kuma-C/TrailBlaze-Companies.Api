@@ -15,7 +15,38 @@ using EF = Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions;
 
 
 namespace company.API.Services
-{
+{public class Result<T>
+    {
+        public bool IsSuccess { get; }
+        public T? Value { get; }
+        public string? Error { get; }
+        public string? ErrorCode { get; }
+
+        private Result(T value)
+        {
+            IsSuccess = true;
+            Value = value;
+        }
+
+        private Result(string error, string? errorCode = null)
+        {
+            IsSuccess = false;
+            Error = error;
+            ErrorCode = errorCode;
+        }
+
+        public static Result<T> Success(T value) => new(value);
+        public static Result<T> Failure(string error, string? errorCode = null) => new(error, errorCode);
+    }
+
+    public static class Result
+    {
+        public static Result<T> Success<T>(T value) => Result<T>.Success(value);
+        public static Result<T> Failure<T>(string error, string? errorCode = null) => Result<T>.Failure(error, errorCode);
+    }
+
+    // ── Domain exceptions (kept for internal classification) ─────────────────
+
     public class CompanyNotFoundException : Exception
     {
         public Guid CompanyId { get; }
@@ -25,6 +56,7 @@ namespace company.API.Services
             CompanyId = id;
         }
     }
+
     public class InvalidPaymentInformationException : Exception
     {
         public string Field { get; }
@@ -36,12 +68,12 @@ namespace company.API.Services
     }
     public interface ICompanyServiceInterface
     {
-        Task<CompanyCreated> CreateCompanyAsync(CompanyCreatedRequest companyCreated);
-        Task<Company> GetCompany(Guid id);  
-        Task<CompanyDeleted> DeleteCompany(Guid id); 
-        Task<CompanyGeneralInformationUpdate>UpdateCompanyGeneralInformationAsync(Guid id, CompanyGeneralInformationUpdateRequest companyGeneralInformationUpdateRequest); 
-        Task<CompanyPaymentinformationUpdated>UpdateCompanyPaymentInformation(Guid id, UpdateCompanyPaymentinformationRequest updateCompanyPaymentinformationRequest); 
-        Task<RequirementsUpdated> UpdateCompanyRequirements(Guid id, UpdateRequirementsRequest updateRequirementsRequest);
+        Task<Result<CompanyCreated>> CreateCompanyAsync(CompanyCreatedRequest companyCreated);
+        Task<Result<Company>> GetCompany(Guid id);  
+        Task<Result<CompanyDeleted>> DeleteCompany(Guid id); 
+        Task<Result<CompanyGeneralInformationUpdate>>UpdateCompanyGeneralInformationAsync(Guid id, CompanyGeneralInformationUpdateRequest companyGeneralInformationUpdateRequest); 
+        Task<Result<CompanyPaymentinformationUpdated>>UpdateCompanyPaymentInformation(Guid id, UpdateCompanyPaymentinformationRequest updateCompanyPaymentinformationRequest); 
+        Task<Result<RequirementsUpdated>> UpdateCompanyRequirements(Guid id, UpdateRequirementsRequest updateRequirementsRequest);
     }
     public class CompanyService : ICompanyServiceInterface
     {
@@ -60,9 +92,11 @@ namespace company.API.Services
             _dbContext = dbContext;
         }
        
-        public async Task<CompanyCreated> CreateCompanyAsync(CompanyCreatedRequest companyCreatedRequest)
+        public async Task<Result<CompanyCreated>> CreateCompanyAsync(CompanyCreatedRequest companyCreatedRequest)
         { 
             //this request takes the provided companycreatedRequest and uses it to create and save the company in the database.
+             try
+            {
             var company = new CompanyCreated()
             {
                 Name = companyCreatedRequest.name,
@@ -87,26 +121,27 @@ namespace company.API.Services
             //background service and published to the message broker. This is done to ensure that the event is not lost if there is
             //a failure in the process of publishing the event to the message broker. 
             //only use the outbox repository if you intend to send a message.
-            try
-            {
-                await session.SaveChangesAsync();
+           
+            await session.SaveChangesAsync(); 
+            return Result.Success(company);
             }
             catch (Exception ex)
             {
-                throw new Exception($"Failed to persist company event for ID {company.Id}", ex);
+               return Result.Failure<CompanyCreated>($"Failed to create company: {ex.Message}");
 
             }
-            return company;
         }
 
-        public async Task<CompanyDeleted> DeleteCompany(Guid id)
+        public async Task<Result<CompanyDeleted>> DeleteCompany(Guid id)
         { 
+            try
+            {
             //uses the received id to delete a company from the database
             await using var session = _store.LightweightSession();
             var company = await _querySession.LoadAsync<Company>(id);
             if (company == null)
             {
-                throw new KeyNotFoundException($"Company with ID: {id} not found for deletion");
+                return Result.Failure<CompanyDeleted>($"Company with ID: {id} not found for deletion");
             }
             var companyDeletedEvent = new CompanyDeleted
             {
@@ -116,35 +151,50 @@ namespace company.API.Services
             };
             session.Events.ArchiveStream(id);
             session.HardDelete(company);
-            try
-            {
+            
                 await session.SaveChangesAsync();
+                return Result.Success(companyDeletedEvent);
             }
             catch (Exception ex)
             { 
-                throw new Exception($"Failed to persist company event for ID {id}", ex);
+                return Result.Failure<CompanyDeleted>(
+                    $"Failed to delete company {id}: {ex.Message}",
+                    "DELETE_FAILED");
                 
             }
-            return companyDeletedEvent;
-        }
-
-        public async Task<Company> GetCompany(Guid id)
-        {
-           
-            return await _querySession.LoadAsync<Company>(id)?? throw new CompanyNotFoundException(id);
             
         }
 
-        public async Task<CompanyGeneralInformationUpdate> UpdateCompanyGeneralInformationAsync(Guid id, CompanyGeneralInformationUpdateRequest companyGeneralInformationUpdateRequest)
+        public async Task<Result<Company>> GetCompany(Guid id)
+        {
+            try
+            {
+             var company = await _querySession.LoadAsync<Company>(id);
+            if (company == null)
+            {
+                return Result.Failure<Company>($"Company with ID: {id} not found");
+            }
+            return Result.Success(company);   
+            }
+            catch (System.Exception)
+            {
+               return Result.Failure<Company>($"Failed to retrieve company with ID: {id}");
+            }
+            
+        }
+
+        public async Task<Result<CompanyGeneralInformationUpdate>> UpdateCompanyGeneralInformationAsync(Guid id, CompanyGeneralInformationUpdateRequest companyGeneralInformationUpdateRequest)
         { 
             //this method updates the generalinformation of the Company. To update requirements use the UpdateCompanyRequirements for paymentinformation use UpdateCompanyPaymentInformation method.
              await using var session = _store.LightweightSession();
             var company = await _querySession.LoadAsync<Company>(id);
             if (company == null)
             {
-               throw new KeyNotFoundException($"Company with ID: {id} not found for update");
+                return Result.Failure<CompanyGeneralInformationUpdate>($"Company with ID: {id} not found for update");
                 
             }
+             try
+            {
             var companyGeneralInfoUpdateEvent = new CompanyGeneralInformationUpdate
             {
 
@@ -160,19 +210,19 @@ namespace company.API.Services
                 PreliminaryNotes = companyGeneralInformationUpdateRequest.PreliminaryNotes
             };
             session.Events.Append(id, companyGeneralInfoUpdateEvent);
-            try
-            {
+           
                 await session.SaveChangesAsync();
+                return Result.Success(companyGeneralInfoUpdateEvent);
             }
             catch (Exception ex)
             {
-                throw new Exception($"Failed to persist company event for ID {id}", ex);
-
+                return Result.Failure<CompanyGeneralInformationUpdate>(
+                    $"Failed to update company general information for ID {id}: {ex.Message}",
+                    "UPDATE_FAILED");
             }
-            return companyGeneralInfoUpdateEvent;
             }
 
-        public async Task<CompanyPaymentinformationUpdated> UpdateCompanyPaymentInformation(Guid id, UpdateCompanyPaymentinformationRequest updateCompanyPaymentinformationRequest)
+        public async Task<Result<CompanyPaymentinformationUpdated>> UpdateCompanyPaymentInformation(Guid id, UpdateCompanyPaymentinformationRequest updateCompanyPaymentinformationRequest)
         {
             //this method updates the payment information of the Company. To update requirements or general information use another method.
             //it also validates the provided payment information using the company validation service before updating it.
@@ -204,7 +254,8 @@ namespace company.API.Services
                 if (!result.IsValid)
                     throw new InvalidPaymentInformationException("IBAN", result.Error!);
             }
-
+             try
+            {
 
             var paymentInfoUpdateEvent = new CompanyPaymentinformationUpdated
             {
@@ -220,19 +271,18 @@ namespace company.API.Services
             //_outboxRepository.AddOutboxMessage(new OutboxMessage(paymentInfoUpdateEvent));
             //await _outboxRepository.SaveChangesAsync(); 
             // saved in case we need to do events with payment in the future.
-            try
-            {
+           
                 await session.SaveChangesAsync();
+                return Result.Success(paymentInfoUpdateEvent);
             }
             catch (Exception ex)
             {
-                throw new Exception($"Failed to persist company event for ID {id}", ex);
-
+                return Result.Failure<CompanyPaymentinformationUpdated>($"Failed to persist company event for ID {id}", ex);
             }
-            return paymentInfoUpdateEvent;
+            
         }
 
-        public async Task<RequirementsUpdated> UpdateCompanyRequirements(Guid id, UpdateRequirementsRequest updateRequirementsRequest)
+        public async Task<Result<RequirementsUpdated>> UpdateCompanyRequirements(Guid id, UpdateRequirementsRequest updateRequirementsRequest)
         {
             //this method updates the requirements the Company has of studdents.
             await using var session = _store.LightweightSession(); 
