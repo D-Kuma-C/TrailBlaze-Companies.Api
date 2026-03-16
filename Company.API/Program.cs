@@ -2,12 +2,13 @@ using company.API.Services;
 using company.Infrastructure;
 using company.Infrastructure.Projection;
 using company.Shared.Extensions;
+using company.Shared.Models;
 using JasperFx.Events.Projections;
 using Marten;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using Serilog;
-using company.Shared.Models;
 public class Program
 {
     private static void Main(string[] args)
@@ -51,7 +52,21 @@ public class Program
         });
 
         var app = builder.Build();
-
+        app.UseExceptionHandler(err => err.Run(async ctx =>
+        {
+            //exception handling middleware that maps exceptions to appropriate HTTP status codes and messages
+            var exception = ctx.Features.Get<IExceptionHandlerFeature>()?.Error;
+            var (status, message) = exception switch
+            {
+                CompanyNotFoundException e => (StatusCodes.Status404NotFound, e.Message),
+                InvalidPaymentInformationException e => (StatusCodes.Status422UnprocessableEntity, e.Message),
+                KeyNotFoundException e => (StatusCodes.Status404NotFound, e.Message),
+                _ => (StatusCodes.Status500InternalServerError, "An unexpected error occurred")
+            };
+            ctx.Response.StatusCode = status;
+            ctx.Response.ContentType = "application/json";
+            await ctx.Response.WriteAsJsonAsync(new { error = message });
+        }));
         // Configure the HTTP request pipeline.
         if (app.Environment.IsDevelopment())
         {

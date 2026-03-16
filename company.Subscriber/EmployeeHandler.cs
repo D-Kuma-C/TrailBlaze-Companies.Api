@@ -1,4 +1,5 @@
-﻿using company.Shared.Events;
+﻿using company.API.Services;
+using company.Shared.Events;
 using company.Shared.Models;
 using Dafda.Consuming;
 using ImTools;
@@ -23,7 +24,7 @@ public class EmployeeHandler : IMessageHandler<StudentCompanyConnected>
         var company = await querySession.LoadAsync<Company>(message.CompanyId);
         if (company == null)
         {
-            throw new Exception($"Company with id {message.CompanyId} not found");
+            throw new CompanyNotFoundException(message.CompanyId);
         } 
         var student = company.Students.FirstOrDefault(s => s.StudentId == message.StudentId);
         if (student != null)

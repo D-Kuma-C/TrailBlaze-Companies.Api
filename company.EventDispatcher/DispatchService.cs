@@ -49,8 +49,6 @@ public class DispatchService : IDispatchService
             {
                 logger.LogError(ex, "Could not dispatch message: {outboxId}", outboxItem.Id);
                 return;
-                //logger.LogError("Could not dispatch message: {outboxId}", outboxItem.Id);
-                //return;
             }
         }
     }
