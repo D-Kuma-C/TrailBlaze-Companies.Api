@@ -33,7 +33,7 @@ namespace company.Api.Controllers
         {
             var company = await _companyService.CreateCompanyAsync(companyCreatedRequest);   
 
-            _logger.LogInformation("Creating company with ID: {Id}, Name: {Name}", company.Id, company.Name);
+            _logger.LogInformation("Creating company with ID: {Id}, Name: {Name}", company.Value.Id, company.Value.Name);
 
             
             return Ok(company);
