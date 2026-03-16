@@ -236,11 +236,7 @@ namespace company.API.Services
                 return Result.Failure<CompanyPaymentinformationUpdated>($"Company with ID: {id} not found for payment information update");
 
             }
-            if (company == null)
-            {
-                throw new KeyNotFoundException($"Company with ID: {id} not found for payment information update");
-                
-            }
+           
             if (updateCompanyPaymentinformationRequest.BIC.IsNotEmpty())
             {
                 var result = _companyValidationService.ValidateBIC(updateCompanyPaymentinformationRequest.BIC);
