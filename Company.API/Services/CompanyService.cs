@@ -97,33 +97,33 @@ namespace company.API.Services
             //this request takes the provided companycreatedRequest and uses it to create and save the company in the database.
              try
             {
-            var company = new CompanyCreated()
-            {
-                Name = companyCreatedRequest.name,
-                CVR = companyCreatedRequest.CVR,
-                Status = companyCreatedRequest.Status,
-                contact_name = companyCreatedRequest.contact_name,
-                contact_email = companyCreatedRequest.contract_email,
-                contact_phone = companyCreatedRequest.contract_phone,
-                Street = companyCreatedRequest.street,
-                City = companyCreatedRequest.city,
-                Zip = companyCreatedRequest.zip,
-                PreliminaryNotes = companyCreatedRequest.Preliminarynotes,
-                Id = Guid.CreateVersion7()
-            };
-            
-            await using var session = _store.LightweightSession();
-            session.Events.StartStream(company.Id, company);
-
-            _outboxRepository.AddOutboxMessage(new OutboxMessage(company));
-            await _outboxRepository.SaveChangesAsync();
-            //outbox repository is used to save the event to the outbox table in the database, which will then be picked up by a
-            //background service and published to the message broker. This is done to ensure that the event is not lost if there is
-            //a failure in the process of publishing the event to the message broker. 
-            //only use the outbox repository if you intend to send a message.
-           
-            await session.SaveChangesAsync(); 
-            return Result.Success(company);
+                var company = new CompanyCreated()
+                {
+                    Name = companyCreatedRequest.name,
+                    CVR = companyCreatedRequest.CVR,
+                    Status = companyCreatedRequest.Status,
+                    contact_name = companyCreatedRequest.contact_name,
+                    contact_email = companyCreatedRequest.contract_email,
+                    contact_phone = companyCreatedRequest.contract_phone,
+                    Street = companyCreatedRequest.street,
+                    City = companyCreatedRequest.city,
+                    Zip = companyCreatedRequest.zip,
+                    PreliminaryNotes = companyCreatedRequest.Preliminarynotes,
+                    Id = Guid.CreateVersion7()
+                };
+                
+                await using var session = _store.LightweightSession();
+                session.Events.StartStream(company.Id, company);
+    
+                _outboxRepository.AddOutboxMessage(new OutboxMessage(company));
+                await _outboxRepository.SaveChangesAsync();
+                //outbox repository is used to save the event to the outbox table in the database, which will then be picked up by a
+                //background service and published to the message broker. This is done to ensure that the event is not lost if there is
+                //a failure in the process of publishing the event to the message broker. 
+                //only use the outbox repository if you intend to send a message.
+               
+                await session.SaveChangesAsync(); 
+                return Result.Success(company);
             }
             catch (Exception ex)
             {
@@ -136,21 +136,21 @@ namespace company.API.Services
         { 
             try
             {
-            //uses the received id to delete a company from the database
-            await using var session = _store.LightweightSession();
-            var company = await _querySession.LoadAsync<Company>(id);
-            if (company == null)
-            {
-                return Result.Failure<CompanyDeleted>($"Company with ID: {id} not found for deletion");
-            }
-            var companyDeletedEvent = new CompanyDeleted
-            {
-                Id = id,
-                Name = company.Name,
-                CVR = company.CVR
-            };
-            session.Events.ArchiveStream(id);
-            session.HardDelete(company);
+                //uses the received id to delete a company from the database
+                await using var session = _store.LightweightSession();
+                var company = await _querySession.LoadAsync<Company>(id);
+                if (company == null)
+                {
+                    return Result.Failure<CompanyDeleted>($"Company with ID: {id} not found for deletion");
+                }
+                var companyDeletedEvent = new CompanyDeleted
+                {
+                    Id = id,
+                    Name = company.Name,
+                    CVR = company.CVR
+                };
+                session.Events.ArchiveStream(id);
+                session.HardDelete(company);
             
                 await session.SaveChangesAsync();
                 return Result.Success(companyDeletedEvent);
@@ -169,14 +169,14 @@ namespace company.API.Services
         {
             try
             {
-             var company = await _querySession.LoadAsync<Company>(id);
-            if (company == null)
-            {
-                    return Result.Failure<Company>(
-             $"Company with ID {id} was not found.",
-             "NOT_FOUND");
-                }
-            return Result.Success(company);   
+                var company = await _querySession.LoadAsync<Company>(id);
+                if (company == null)
+                {
+                        return Result.Failure<Company>(
+                 $"Company with ID {id} was not found.",
+                 "NOT_FOUND");
+                    }
+                return Result.Success(company);   
             }
             catch (System.Exception)
             {
@@ -188,30 +188,29 @@ namespace company.API.Services
         public async Task<Result<CompanyGeneralInformationUpdate>> UpdateCompanyGeneralInformationAsync(Guid id, CompanyGeneralInformationUpdateRequest companyGeneralInformationUpdateRequest)
         { 
             //this method updates the generalinformation of the Company. To update requirements use the UpdateCompanyRequirements for paymentinformation use UpdateCompanyPaymentInformation method.
-             await using var session = _store.LightweightSession();
+            await using var session = _store.LightweightSession();
             var company = await _querySession.LoadAsync<Company>(id);
             if (company == null)
             {
                 return Result.Failure<CompanyGeneralInformationUpdate>($"Company with ID: {id} not found for update");
-                
             }
-             try
+            try
             {
-            var companyGeneralInfoUpdateEvent = new CompanyGeneralInformationUpdate
-            {
-
-                Name = companyGeneralInformationUpdateRequest.Name,
-                CVR = companyGeneralInformationUpdateRequest.CVR,
-                Status = companyGeneralInformationUpdateRequest.Status,
-                contact_name = companyGeneralInformationUpdateRequest.contact_name,
-                contact_email = companyGeneralInformationUpdateRequest.contact_email,
-                contact_phone = companyGeneralInformationUpdateRequest.contact_phone,
-                Street = companyGeneralInformationUpdateRequest.Street,
-                City = companyGeneralInformationUpdateRequest.City,
-                Zip = companyGeneralInformationUpdateRequest.Zip,
-                PreliminaryNotes = companyGeneralInformationUpdateRequest.PreliminaryNotes
-            };
-            session.Events.Append(id, companyGeneralInfoUpdateEvent);
+                var companyGeneralInfoUpdateEvent = new CompanyGeneralInformationUpdate
+                {
+    
+                    Name = companyGeneralInformationUpdateRequest.Name,
+                    CVR = companyGeneralInformationUpdateRequest.CVR,
+                    Status = companyGeneralInformationUpdateRequest.Status,
+                    contact_name = companyGeneralInformationUpdateRequest.contact_name,
+                    contact_email = companyGeneralInformationUpdateRequest.contact_email,
+                    contact_phone = companyGeneralInformationUpdateRequest.contact_phone,
+                    Street = companyGeneralInformationUpdateRequest.Street,
+                    City = companyGeneralInformationUpdateRequest.City,
+                    Zip = companyGeneralInformationUpdateRequest.Zip,
+                    PreliminaryNotes = companyGeneralInformationUpdateRequest.PreliminaryNotes
+                };
+                session.Events.Append(id, companyGeneralInfoUpdateEvent);
            
                 await session.SaveChangesAsync();
                 return Result.Success(companyGeneralInfoUpdateEvent);
@@ -234,7 +233,6 @@ namespace company.API.Services
             if (company == null)
             {
                 return Result.Failure<CompanyPaymentinformationUpdated>($"Company with ID: {id} not found for payment information update");
-
             }
            
             if (updateCompanyPaymentinformationRequest.BIC.IsNotEmpty())
@@ -257,23 +255,23 @@ namespace company.API.Services
                 if (!result.IsValid)
                     throw new InvalidPaymentInformationException("IBAN", result.Error!);
             }
-             try
+            try
             {
 
-            var paymentInfoUpdateEvent = new CompanyPaymentinformationUpdated
-            {
-                IBAN = updateCompanyPaymentinformationRequest.IBAN,
-                BIC = updateCompanyPaymentinformationRequest.BIC,
-                EAN = updateCompanyPaymentinformationRequest.EAN,
-                AccountNumber = updateCompanyPaymentinformationRequest.AccountNumber,
-                RegNumber = updateCompanyPaymentinformationRequest.RegNumber,
-                VatCode = updateCompanyPaymentinformationRequest.VatCode
-            };
-
-            session.Events.Append(id, paymentInfoUpdateEvent);
-            //_outboxRepository.AddOutboxMessage(new OutboxMessage(paymentInfoUpdateEvent));
-            //await _outboxRepository.SaveChangesAsync(); 
-            // saved in case we need to do events with payment in the future.
+                var paymentInfoUpdateEvent = new CompanyPaymentinformationUpdated
+                {
+                    IBAN = updateCompanyPaymentinformationRequest.IBAN,
+                    BIC = updateCompanyPaymentinformationRequest.BIC,
+                    EAN = updateCompanyPaymentinformationRequest.EAN,
+                    AccountNumber = updateCompanyPaymentinformationRequest.AccountNumber,
+                    RegNumber = updateCompanyPaymentinformationRequest.RegNumber,
+                    VatCode = updateCompanyPaymentinformationRequest.VatCode
+                };
+    
+                session.Events.Append(id, paymentInfoUpdateEvent);
+                //_outboxRepository.AddOutboxMessage(new OutboxMessage(paymentInfoUpdateEvent));
+                //await _outboxRepository.SaveChangesAsync(); 
+                // saved in case we need to do events with payment in the future.
            
                 await session.SaveChangesAsync();
                 return Result.Success(paymentInfoUpdateEvent);
@@ -296,58 +294,58 @@ namespace company.API.Services
             {
                  throw new KeyNotFoundException($"Company with ID: {id} not found for requirements update");
             }
-             try
+            try
             {
-            var incomingSkills = updateRequirementsRequest.Skills.Select(s => new Skill
-            {
-                SkillId = Guid.CreateVersion7(),
-                SkillName = s.SkillName,
-                SkillGroup = s.SkillGroup
-            }).ToList();
-            //takes the received skills and gives them a new id
-
-            var existingSkills = await EF.ToListAsync(_dbContext.Skills);
-
-            var existingSkillNames = new HashSet<String>(
-                existingSkills.Select(x => x.SkillName),
-                StringComparer.OrdinalIgnoreCase);
-            //makes a hash set of all the skill names in the database and tells it to use the string comparer and for that string comparer to ignore the case of what it compares.
-           
-            var newSkills = incomingSkills
-            .Where(s => !existingSkillNames.Contains(s.SkillName))
-            .ToList(); 
-            //checks if there are any skills in incomingSkills that are NOT in existingSkillNames and puts the ones that are not in it into the list that becomes newSkills
-            var requirementsUpdateEvent = new RequirementsUpdated
-            {
-                Skills = incomingSkills,
-                Personality = updateRequirementsRequest.Personality,
-                work_style = updateRequirementsRequest.work_style
-            };
-           
-
-
-            if (newSkills.Any())
-            {
-               _dbContext.Skills.AddRange(newSkills);
-            }
-            if (newSkills.Count > 0)
-            {
-                _dbContext.OutboxMessages.Add(new OutboxMessage(new SkillsUpdated
+                var incomingSkills = updateRequirementsRequest.Skills.Select(s => new Skill
                 {
-                    Guid = id,
-                    Skills = newSkills.Select(s => new SkillDto
+                    SkillId = Guid.CreateVersion7(),
+                    SkillName = s.SkillName,
+                    SkillGroup = s.SkillGroup
+                }).ToList();
+                //takes the received skills and gives them a new id
+    
+                var existingSkills = await EF.ToListAsync(_dbContext.Skills);
+    
+                var existingSkillNames = new HashSet<String>(
+                    existingSkills.Select(x => x.SkillName),
+                    StringComparer.OrdinalIgnoreCase);
+                //makes a hash set of all the skill names in the database and tells it to use the string comparer and for that string comparer to ignore the case of what it compares.
+               
+                var newSkills = incomingSkills
+                .Where(s => !existingSkillNames.Contains(s.SkillName))
+                .ToList(); 
+                //checks if there are any skills in incomingSkills that are NOT in existingSkillNames and puts the ones that are not in it into the list that becomes newSkills
+                var requirementsUpdateEvent = new RequirementsUpdated
+                {
+                    Skills = incomingSkills,
+                    Personality = updateRequirementsRequest.Personality,
+                    work_style = updateRequirementsRequest.work_style
+                };
+               
+    
+    
+                if (newSkills.Any())
+                {
+                   _dbContext.Skills.AddRange(newSkills);
+                }
+                if (newSkills.Count > 0)
+                {
+                    _dbContext.OutboxMessages.Add(new OutboxMessage(new SkillsUpdated
                     {
-                        SkillGroup = s.SkillGroup,
-                        SkillId =s.SkillId,
-                        SkillName = s.SkillName,
-
-                    }).ToList()
-                }));
-                await _dbContext.SaveChangesAsync();
-            } 
-            
-            session.Events.Append(id, requirementsUpdateEvent);
-            // _outboxRepository.AddOutboxMessage(new OutboxMessage())         
+                        Guid = id,
+                        Skills = newSkills.Select(s => new SkillDto
+                        {
+                            SkillGroup = s.SkillGroup,
+                            SkillId =s.SkillId,
+                            SkillName = s.SkillName,
+    
+                        }).ToList()
+                    }));
+                    await _dbContext.SaveChangesAsync();
+                } 
+                
+                session.Events.Append(id, requirementsUpdateEvent);
+                // _outboxRepository.AddOutboxMessage(new OutboxMessage())         
            
                 await session.SaveChangesAsync();
                 return Result.Success(requirementsUpdateEvent);
