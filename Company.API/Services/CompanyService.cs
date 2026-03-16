@@ -230,7 +230,12 @@ namespace company.API.Services
             //it also validates the provided payment information using the company validation service before updating it.
             //If the provided payment information is not valid, it will throw an exception and not update the payment information.
             await using var session = _store.LightweightSession();
-            var company = await _querySession.LoadAsync<Company>(id);
+            var company = await _querySession.LoadAsync<Company>(id); 
+            if (company == null)
+            {
+                return Result.Failure<CompanyPaymentinformationUpdated>($"Company with ID: {id} not found for payment information update");
+
+            }
             if (company == null)
             {
                 throw new KeyNotFoundException($"Company with ID: {id} not found for payment information update");

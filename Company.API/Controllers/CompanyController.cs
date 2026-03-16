@@ -65,7 +65,11 @@ namespace company.Api.Controllers
         {
             var paymentInfoUpdateEvent = await _companyService.UpdateCompanyPaymentInformation(id,paymentInfoUpdate); 
             if (!paymentInfoUpdateEvent.IsSuccess)            {
-                return paymentInfoUpdateEvent.ErrorCode == "NOT_FOUND" ? NotFound(paymentInfoUpdateEvent.Error) : StatusCode(500, paymentInfoUpdateEvent.Error);
+                return paymentInfoUpdateEvent.ErrorCode == "NOT_FOUND" ? NotFound(paymentInfoUpdateEvent.Error) : StatusCode(500, paymentInfoUpdateEvent.Error); 
+            }
+            if (paymentInfoUpdateEvent.ErrorCode is "INVALID_BIC" or "INVALID_EAN" or "INVALID_IBAN")
+            {
+                return BadRequest(paymentInfoUpdateEvent.Error);
             }
             _logger.LogInformation("Updated Payment Information for Company with ID: {Id}", id);
             return Ok(paymentInfoUpdateEvent.Value);
