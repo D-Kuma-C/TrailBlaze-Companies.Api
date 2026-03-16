@@ -28,40 +28,47 @@ namespace company.Api.Controllers
         }
 
        
-        [HttpPut("company")]
+       [HttpPut("company")]
         public async Task<IActionResult> CreateCompany([FromBody] CompanyCreatedRequest companyCreatedRequest)
         {
-            var company = await _companyService.CreateCompanyAsync(companyCreatedRequest);   
+            var result = await _companyService.CreateCompanyAsync(companyCreatedRequest);
+            if (!result.IsSuccess)
+                return StatusCode(500, result.Error);
 
-            _logger.LogInformation("Creating company with ID: {Id}, Name: {Name}", company.Id, company.Name);
-
-            
-            return Ok(company);
+            _logger.LogInformation("Creating company with ID: {Id}, Name: {Name}", result.Value!.Id, result.Value.Name);
+            return Ok(result.Value);
         }
 
         [HttpGet("company/Get/{id}")]
         public async Task<IActionResult> GetCompanyById([FromRoute] Guid id)
         {
             var company = await _companyService.GetCompany(id);
-            if (company == null)
-                return NotFound($"Company with ID: {id} not found");
+            if (!company.IsSuccess)
+                return company.ErrorCode == "NOT_FOUND" ? NotFound(company.Error) : StatusCode(500, company.Error);
             _logger.LogInformation("Fetching Company with ID: {Id}", id);
-            return Ok(company);
+            return Ok(company.Value);
         }
         [HttpPut("company/update/{id}")]
         public async Task<IActionResult> UpdateCompanyGeneralInformation([FromRoute] Guid id, [FromBody] CompanyGeneralInformationUpdateRequest companyUpdate)
         {
            var companyGeneralInfoUpdateEvent = await _companyService.UpdateCompanyGeneralInformationAsync(id,companyUpdate);
+            if (!companyGeneralInfoUpdateEvent.IsSuccess)
+            {
+                return companyGeneralInfoUpdateEvent.ErrorCode == "NOT_FOUND" ? NotFound(companyGeneralInfoUpdateEvent.Error) : StatusCode(500, companyGeneralInfoUpdateEvent.Error);
+            }
             _logger.LogInformation("Updated Company with ID: {Id}", id);
-            return Ok(companyGeneralInfoUpdateEvent);
+            return Ok(companyGeneralInfoUpdateEvent.Value);
         }
 
         [HttpPut("company/update/paymentinformation/{id}")]
         public async Task<IActionResult> UpdateCompanyPaymentInformation([FromRoute] Guid id, [FromBody] UpdateCompanyPaymentinformationRequest paymentInfoUpdate)
         {
-            var paymentInfoUpdateEvent = await _companyService.UpdateCompanyPaymentInformation(id,paymentInfoUpdate);
+            var paymentInfoUpdateEvent = await _companyService.UpdateCompanyPaymentInformation(id,paymentInfoUpdate); 
+            if (!paymentInfoUpdateEvent.IsSuccess)            {
+                return paymentInfoUpdateEvent.ErrorCode == "NOT_FOUND" ? NotFound(paymentInfoUpdateEvent.Error) : StatusCode(500, paymentInfoUpdateEvent.Error);
+            }
             _logger.LogInformation("Updated Payment Information for Company with ID: {Id}", id);
-            return Ok(paymentInfoUpdateEvent);
+            return Ok(paymentInfoUpdateEvent.Value);
         }
 
         [HttpPut("company/update/requirements/{id}")]
@@ -70,8 +77,11 @@ namespace company.Api.Controllers
             var requirement = GetCompanyById(id);
             
            var requirementsUpdateEvent = await _companyService.UpdateCompanyRequirements(id,requirementsUpdate);
+            if (!requirementsUpdateEvent.IsSuccess)            {
+                return requirementsUpdateEvent.ErrorCode == "NOT_FOUND" ? NotFound(requirementsUpdateEvent.Error) : StatusCode(500, requirementsUpdateEvent.Error);
+            }
             _logger.LogInformation("Updated Requirements of Student for Company with ID: {Id}", id);
-            return Ok(requirementsUpdateEvent);
+            return Ok(requirementsUpdateEvent.Value);
         }
         [HttpDelete("company/delete/{id}")]
         public async Task<IActionResult> DeleteCompany([FromRoute] Guid id)
@@ -79,8 +89,11 @@ namespace company.Api.Controllers
             var companyDeletedEvent = await _companyService.DeleteCompany(id);
             
            // _logger.LogInformation("Deleted Company with ID: {Id},{Name},{CVR}", id, company.Name, company.CVR);
-           _logger.LogInformation("Deleted Company with ID: {Id}", id);
-            return Ok(companyDeletedEvent);
+           if (!companyDeletedEvent.IsSuccess) {
+                return companyDeletedEvent.ErrorCode == "NOT_FOUND" ? NotFound(companyDeletedEvent.Error) : StatusCode(500, companyDeletedEvent.Error);
+            }
+            _logger.LogInformation("Deleted Company with ID: {Id}", id);
+            return Ok(companyDeletedEvent.Value);
         }
         
        

@@ -172,8 +172,10 @@ namespace company.API.Services
              var company = await _querySession.LoadAsync<Company>(id);
             if (company == null)
             {
-                return Result.Failure<Company>($"Company with ID: {id} not found");
-            }
+                    return Result.Failure<Company>(
+             $"Company with ID {id} was not found.",
+             "NOT_FOUND");
+                }
             return Result.Success(company);   
             }
             catch (System.Exception)
