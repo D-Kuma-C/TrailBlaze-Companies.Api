@@ -54,7 +54,7 @@ namespace company.API.Services
             }
             if (BICToValidate.Length > 12 || BICToValidate.Length < 8)
             {
-                return ValidationResults.Failure($"Ean must be 8-12 current length is {BICToValidate.Length}");
+                return ValidationResults.Failure($"BIC must be 8-12 current length is {BICToValidate.Length}");
             }
             return ValidationResults.Success();
         }
@@ -66,7 +66,7 @@ namespace company.API.Services
             }
             if (IBANToValidate.Length < 18 || IBANToValidate.Length > 34)
             {
-                return ValidationResults.Failure($"Ean must be 18-34 current length is  {IBANToValidate.Length}");
+                return ValidationResults.Failure($"IBAN must be 18-34 current length is  {IBANToValidate.Length}");
             }
             return ValidationResults.Success();
         }

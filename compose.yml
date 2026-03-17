@@ -70,7 +70,7 @@ services:
       context: .
       dockerfile: company.Subscriber/Dockerfile
       args:
-        - GITHUB_TOKEN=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
+        - GITHUB_TOKEN=${GITHUB_TOKEN}
     environment:
       ASPNETCORE_ENVIRONMENT: Development
     depends_on:
