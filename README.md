@@ -46,7 +46,10 @@ The solution is split into four projects:
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/)
 
-### Run Locally
+### Run Locally 
+Before you do this it is necessary to create a .env file that looks like this:
+GITHUB_TOKEN=your_GithubToken 
+where your_githubtoken is replaced with a github token.
 
 1. Start the infrastructure and services:
 
