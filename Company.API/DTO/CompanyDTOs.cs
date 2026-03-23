@@ -11,7 +11,7 @@ namespace company.API.DTO
 {
     public class CompanyDTOs
     {
-        public record CompanyCreatedRequest(string name, string CVR, CompanyCreated.CompanyStatus Status, string contact_name, string contract_email, string contract_phone, string street, string city, ushort zip, string Preliminarynotes);
+        public record CompanyCreatedRequest(string name, string CVR, CompanyCreated.CompanyStatus Status, string contact_name, string contact_email, string contact_phone, string street, string city, ushort zip, string Preliminarynotes);
         public record CompanyGeneralInformationUpdateRequest(
             string Name,
             string CVR,
