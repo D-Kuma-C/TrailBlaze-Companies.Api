@@ -1,5 +1,7 @@
 ﻿using company.Shared.Events;
+using company.Shared.Models;
 using company.Tests.Fixture;
+using Microsoft.AspNetCore.Http.HttpResults;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -194,6 +196,8 @@ public class IntegrationTest
     [Fact]
     public async Task ShouldUpdateCompanyGeneralInformation()
     {
+        await CleanupAsync();
+
         var request = new CompanyCreatedRequest(
             name: "Test Company",
             CVR: "12345678",
@@ -208,5 +212,54 @@ public class IntegrationTest
         );
         var result = await _fixture.DefaultHttpClient.PutAsJsonAsync("/Company/company", request);
         var content = await result.Content.ReadFromJsonAsync<CompanyCreated>();
+
+        var updateRequest = new CompanyGeneralInformationUpdateRequest(
+            Name: "Updated Company name",
+            CVR: "87654321",
+            Status: CompanyCreated.CompanyStatus.Søgende,
+            contact_name: "New name",
+            contact_email: "Newemail@gmail.com",
+            contact_phone: "87654321",
+            Street: "Updated Street",
+            City: "Updated City",
+            Zip: 4321,
+            PreliminaryNotes: "Updated notes"
+        );
+
+        var updatedResult = await _fixture.DefaultHttpClient.PutAsJsonAsync($"/Company/company/update/{content!.Id}", updateRequest);
+        Assert.True(updatedResult.IsSuccessStatusCode);
+        await CleanupAsync();
+    }
+
+    [Fact]
+    public async Task ShouldUpdateCompanyRequirementsOfStudent()
+    {
+        await CleanupAsync();
+
+        var request = new CompanyCreatedRequest(
+            name: "Test Company",
+            CVR: "12345678",
+            Status: CompanyCreated.CompanyStatus.Søgende,
+            contact_name: "John Doe",
+            contact_email: "johndoe@gmail.com",
+            contact_phone: "12345678",
+            street: "Test Street",
+            city: "Test City",
+            zip: 1234,
+            Preliminarynotes: "This is a note"
+        );
+
+        var result = await _fixture.DefaultHttpClient.PutAsJsonAsync("/Company/company", request);
+        var content = await result.Content.ReadFromJsonAsync<CompanyCreated>();
+
+        var updateRequest = new UpdateRequirementsRequest(
+            Skills: [new SkillsUpdatedRequest("C#", Skill.SkillGroups.Software)],
+            Personality: "Analytical",
+            work_style: "Remote"
+        );
+
+        var updatedResult = await _fixture.DefaultHttpClient.PutAsJsonAsync($"/Company/company/update/requirements/{content!.Id}", updateRequest);
+        Assert.True(updatedResult.IsSuccessStatusCode);
+        await CleanupAsync();
     }
 }
