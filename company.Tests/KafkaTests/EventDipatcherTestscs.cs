@@ -94,9 +94,10 @@ namespace company.Tests.KafkaTests
                 await outboxRepo.SaveChangesAsync();
             }
 
-            // Act — update requirements with a brand-new skill (DB is empty so it will be treated as new)
+            // Act — update requirements with a unique skill name to avoid collisions with shared DB state
+            var uniqueSkillName = $"C#-{Guid.NewGuid():N}";
             var requirementsRequest = new UpdateRequirementsRequest(
-                Skills: [new SkillsUpdatedRequest("C#", Skill.SkillGroups.Software)],
+                Skills: [new SkillsUpdatedRequest(uniqueSkillName, Skill.SkillGroups.Software)],
                 Personality: "Analytical",
                 work_style: "Remote"
             );
@@ -127,7 +128,7 @@ namespace company.Tests.KafkaTests
             while (DateTime.UtcNow < deadline)
             {
                 var result = consumer.Consume(TimeSpan.FromSeconds(2));
-                if (result?.Message.Value.Contains("C#") == true)
+                if (result?.Message.Value.Contains(uniqueSkillName) == true)
                 {
                     skillsMessage = result;
                     break;
@@ -135,7 +136,7 @@ namespace company.Tests.KafkaTests
             }
 
             Assert.NotNull(skillsMessage);
-            Assert.Contains("C#", skillsMessage!.Message.Value);
+            Assert.Contains(uniqueSkillName, skillsMessage!.Message.Value);
         }
 
         [Fact]
