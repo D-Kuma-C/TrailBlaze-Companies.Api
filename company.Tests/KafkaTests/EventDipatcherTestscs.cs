@@ -66,8 +66,8 @@ namespace company.Tests.KafkaTests
                 CVR: "87654321",
                 Status: CompanyCreated.CompanyStatus.Interesseret,
                 contact_name: "Jane Doe",
-                contract_email: "req@test.com",
-                contract_phone: "87654321",
+                contact_email: "req@test.com",
+                contact_phone: "87654321",
                 street: "Req Street 1",
                 city: "Req City",
                 Preliminarynotes: "req notes",
@@ -94,9 +94,10 @@ namespace company.Tests.KafkaTests
                 await outboxRepo.SaveChangesAsync();
             }
 
-            // Act — update requirements with a brand-new skill (DB is empty so it will be treated as new)
+            // Act — update requirements with a unique skill name to avoid collisions with shared DB state
+            var uniqueSkillName = $"C#-{Guid.NewGuid():N}";
             var requirementsRequest = new UpdateRequirementsRequest(
-                Skills: [new SkillsUpdatedRequest("C#", Skill.SkillGroups.Software)],
+                Skills: [new SkillsUpdatedRequest(uniqueSkillName, Skill.SkillGroups.Software)],
                 Personality: "Analytical",
                 work_style: "Remote"
             );
@@ -127,7 +128,7 @@ namespace company.Tests.KafkaTests
             while (DateTime.UtcNow < deadline)
             {
                 var result = consumer.Consume(TimeSpan.FromSeconds(2));
-                if (result?.Message.Value.Contains("C#") == true)
+                if (result?.Message.Value.Contains(uniqueSkillName) == true)
                 {
                     skillsMessage = result;
                     break;
@@ -135,7 +136,7 @@ namespace company.Tests.KafkaTests
             }
 
             Assert.NotNull(skillsMessage);
-            Assert.Contains("C#", skillsMessage!.Message.Value);
+            Assert.Contains(uniqueSkillName, skillsMessage!.Message.Value);
         }
 
         [Fact]
@@ -155,8 +156,8 @@ namespace company.Tests.KafkaTests
                 CVR: "12345678",
                 Status: CompanyCreated.CompanyStatus.Interesseret,
                 contact_name: "John Doe",
-                contract_email: "company@gmail.com",
-                contract_phone: "12345678",
+                contact_email: "company@gmail.com",
+                contact_phone: "12345678",
                 street: "Test Street 1",
                 city: "Test City",
                 Preliminarynotes: "Some preliminary notes",
