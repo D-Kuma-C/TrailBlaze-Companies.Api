@@ -30,8 +30,8 @@ public class IntegrationTest
             CVR: "12345678",
             Status: CompanyCreated.CompanyStatus.Interesseret,
             contact_name: "John Doe",
-            contract_email: "company@gmail.com",
-            contract_phone: "12345678",
+            contact_email: "company@gmail.com",
+            contact_phone: "12345678",
             street: "Test Street 1",
             city: "Test City",
             Preliminarynotes: "Some preliminary notes",
@@ -53,8 +53,8 @@ public class IntegrationTest
             CVR: "12345678",
             Status: CompanyCreated.CompanyStatus.Interesseret,
             contact_name: "John Doe",
-            contract_email: "company@gmail.com",
-            contract_phone: "12345678",
+            contact_email: "company@gmail.com",
+            contact_phone: "12345678",
             street: "Test Street 1",
             city: "Test City",
             Preliminarynotes: "Some preliminary notes",
@@ -83,8 +83,8 @@ public class IntegrationTest
             CVR: "12345678",
             Status: CompanyCreated.CompanyStatus.Interesseret,
             contact_name: "John Doe",
-            contract_email: "company@gmail.com",
-            contract_phone: "12345678",
+            contact_email: "company@gmail.com",
+            contact_phone: "12345678",
             street: "Test Street 1",
             city: "Test City",
             Preliminarynotes: "Some preliminary notes",
@@ -116,8 +116,8 @@ public class IntegrationTest
            CVR: "12345678",
            Status: CompanyCreated.CompanyStatus.Interesseret,
            contact_name: "John Doe",
-           contract_email: "company@gmail.com",
-           contract_phone: "12345678",
+           contact_email: "company@gmail.com",
+           contact_phone: "12345678",
            street: "Test Street 1",
            city: "Test City",
            Preliminarynotes: "Some preliminary notes",
@@ -189,5 +189,24 @@ public class IntegrationTest
             throw new Exception("Store was not initialized. Check fixture startup.");
         await _fixture.Store.Advanced.Clean.DeleteAllEventDataAsync();
         await _fixture.Store.Advanced.Clean.DeleteAllDocumentsAsync();
+    }
+
+    [Fact]
+    public async Task ShouldUpdateCompanyGeneralInformation()
+    {
+        var request = new CompanyCreatedRequest(
+            name: "Test Company",
+            CVR: "12345678",
+            Status: CompanyCreated.CompanyStatus.Interesseret,
+            contact_name: "John Doe",
+            contact_email: "company@gmail.com",
+            contact_phone: "12345678",
+            street: "Test Street 1",
+            city: "Test City",
+            Preliminarynotes: "Some preliminary notes",
+            zip: 1234
+        );
+        var result = await _fixture.DefaultHttpClient.PutAsJsonAsync("/Company/company", request);
+        var content = await result.Content.ReadFromJsonAsync<CompanyCreated>();
     }
 }
