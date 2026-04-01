@@ -66,5 +66,40 @@ namespace company.Tests.UnitTests
             var result = _sut.ValidateIBAN("DK758757675467568548567484357487684");
             Assert.False(result.IsValid);
         }
+
+        [Fact]
+        public void ValidateBICShouldReturnSuccess()
+        {
+            var result = _sut.ValidateBIC("NDAADKKK");
+            Assert.True(result.IsValid);
+        }
+
+        [Fact]
+        public void ValidateBICWithDigitsShouldReturnFailure()
+        {
+            var result = _sut.ValidateBIC("NDAA1234");
+            Assert.False(result.IsValid);
+        }
+
+        [Fact]
+        public void ValidateBICWithLowercaseShouldReturnFailure()
+        {
+            var result = _sut.ValidateBIC("ndaadkkk");
+            Assert.False(result.IsValid);
+        }
+
+        [Fact]
+        public void ValidateBICTooShortShouldReturnFailure()
+        {
+            var result = _sut.ValidateBIC("NDA");
+            Assert.False(result.IsValid);
+        }
+
+        [Fact]
+        public void ValidateBICTooLongShouldReturnFailure()
+        {
+            var result = _sut.ValidateBIC("NDAADKKKKKKKKKK");
+            Assert.False(result.IsValid);
+        }
     }
 }
