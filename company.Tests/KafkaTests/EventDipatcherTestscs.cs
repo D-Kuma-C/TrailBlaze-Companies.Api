@@ -1,6 +1,6 @@
 using company.Infrastructure;
 using company.Shared.Events;
-using company.Shared.Models;
+using Shared.Backend.Enums;
 using company.Tests.Fixture;
 using Confluent.Kafka;
 using Confluent.Kafka.Admin;
@@ -96,7 +96,7 @@ namespace company.Tests.KafkaTests
 
             // Act — update requirements with a brand-new skill (DB is empty so it will be treated as new)
             var requirementsRequest = new UpdateRequirementsRequest(
-                Skills: [new SkillsUpdatedRequest("C#", Skill.SkillGroups.Software)],
+                Skills: [new SkillsUpdatedRequest("C#", SkillGroup.Software)],
                 Personality: "Analytical",
                 work_style: "Remote"
             );

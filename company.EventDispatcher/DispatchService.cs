@@ -1,6 +1,6 @@
-﻿using company.Infrastructure;
+using company.Infrastructure;
 using company.Shared;
-using company.Shared.Dispatcher;
+using Shared.Backend.Dispatcher;
 using OpenTelemetry;
 using OpenTelemetry.Context.Propagation;
 using System.Diagnostics;

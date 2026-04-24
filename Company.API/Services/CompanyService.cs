@@ -5,6 +5,8 @@ using System.Threading.Tasks;
 using company.Infrastructure;
 using company.Shared.Events;
 using company.Shared.Models;
+using Shared.Backend.DTOs;
+using Shared.Backend.Models;
 using company.API.DTO;
 using Marten;
 using static company.API.DTO.CompanyDTOs;

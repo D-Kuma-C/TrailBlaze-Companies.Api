@@ -1,4 +1,4 @@
-﻿using company.Shared.Models;
+using Shared.Backend.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace company.Infrastructure;
