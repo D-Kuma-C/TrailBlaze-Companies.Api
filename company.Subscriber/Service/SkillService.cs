@@ -1,6 +1,6 @@
-﻿using company.Infrastructure;
-using company.Shared.Events;
-using company.Shared.Models;
+using company.Infrastructure;
+using Shared.Backend.DTOs;
+using Shared.Backend.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace company.Subscriber.Service
@@ -15,8 +15,6 @@ namespace company.Subscriber.Service
             _dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
-
-       
 
         public async Task AddReceivedStudentSkillsAsync(List<SkillDto> skills)
         {

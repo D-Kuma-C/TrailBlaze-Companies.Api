@@ -1,8 +1,8 @@
 using company.API.Services;
 using company.Infrastructure;
 using company.Infrastructure.Projection;
-using company.Shared.Extensions;
-using company.Shared.Models;
+using Shared.Backend.Extensions;
+using Shared.Backend.Models;
 using JasperFx.Events.Projections;
 using Marten;
 using Microsoft.AspNetCore.Diagnostics;
@@ -29,7 +29,7 @@ public class Program
         builder.Services.AddOpenApi();
         builder.Host.UseSerilog();
 
-        builder.Services.BootstrapApplication(company.Shared.Settings.companyApiName);
+        builder.Services.BootstrapApplication(company.Shared.Settings.companyApiName, "dafda", "dafda-extentions", "outbox");
 
         builder.Services.AddTransient<IOutboxRepository, OutboxRepository>(); 
         builder.Services.AddScoped<ICompanyServiceInterface, CompanyService>();

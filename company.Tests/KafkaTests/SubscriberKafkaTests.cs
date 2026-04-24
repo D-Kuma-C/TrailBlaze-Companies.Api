@@ -1,6 +1,7 @@
 using company.Infrastructure;
 using company.Shared.Events;
-using company.Shared.Models;
+using Shared.Backend.Models;
+using Shared.Backend.Enums;
 using company.Subscriber;
 using company.Subscriber.Service;
 using Confluent.Kafka;
@@ -118,7 +119,7 @@ namespace company.Tests.KafkaTests
                         {
                             SkillId = Guid.NewGuid(),
                             SkillName = "Python",
-                            SkillGroup = (int)Skill.SkillGroups.Software
+                            SkillGroup = (int)SkillGroup.Software
                         }
                     }
                 }
@@ -148,7 +149,7 @@ namespace company.Tests.KafkaTests
 
             Assert.NotNull(savedSkill);
             Assert.Equal("Python", savedSkill!.SkillName);
-            Assert.Equal(Skill.SkillGroups.Software, savedSkill.SkillGroup);
+            Assert.Equal(SkillGroup.Software, savedSkill.SkillGroup);
         }
 
         [Fact]
@@ -173,7 +174,7 @@ namespace company.Tests.KafkaTests
                         {
                             SkillId = skillId,
                             SkillName = "TypeScript",
-                            SkillGroup = (int)Skill.SkillGroups.Software
+                            SkillGroup = (int)SkillGroup.Software
                         }
                     }
                 }
